@@ -16,6 +16,7 @@ const SFX=(()=>{
   return{start,room,get on(){return!!ac&&ac.state==='running'},
     pala(p,style){const hand=style==='mano';burst(.55*p,.035,'highpass',hand?900:1900);burst(.7*p,.06,'bandpass',hand?420:980,2.2);tone(.6*p,.09,'sine',hand?240:620,hand?90:210);if(style==='chistera')burst(.25,.16,'bandpass',2400,3,700)},
     wall(p){burst(.5*p,.05,'bandpass',620,1.4);tone(.5*p,.1,'sine',210,75)},floor(p){burst(.22*p,.04,'lowpass',900);tone(.28*p,.07,'sine',170,70)},wood(p){tone(.4*p,.08,'triangle',340,190);burst(.2*p,.04,'bandpass',800,2)},
+    net(p){burst(.3*p,.16,'bandpass',2100,1.2,500);burst(.14*p,.22,'highpass',3200)},
     chapa(){for(const[f,v,d]of[[186,.4,.5],[291,.3,.42],[437,.22,.34],[713,.16,.26],[1180,.1,.18]])tone(v,d,'triangle',f,f*.97);burst(.5,.07,'bandpass',1500,1)},
     xilo(){[1318,1760,2637].forEach((f,i)=>tone(.24,.7,'sine',f,f*.998,.002,i*.07));tone(.3,.16,'triangle',330,180)},
     squeak(wet){tone(.05,.09,'sawtooth',wet?900:1500+Math.random()*500,wet?1300:2300,.01);burst(.06,.08,'bandpass',wet?1400:2900,6)},step(v){burst(.05*v,.035,'lowpass',420)},
