@@ -27,7 +27,7 @@ function drawHud(g,G,proj,calls,sound,pad){
     plate(m,m,small?96:104,27);[[RED,'ROUGES'],[BLUE,'BLEUS']].forEach(([c,n],i)=>{const y=m+4+i*11;hx.fillStyle=c;hx.fillRect(m+3,y,4,7);px(n,m+11,y,g.server===i?CREAM:DIM);for(let k=0;k<g.need;k++){hx.fillStyle=k<g.sets[i]?GOLD:'#3a3c46';hx.fillRect(m+54+k*7,y+1,5,5)}px(g.score[i],m+(small?93:98),y,c,1,2)});
     if(g.streak.n>1&&g.phase!=='title')px('SÉRIE X'+g.streak.n,m+3,m+32,g.streak.team?BLUE:RED);
     // court, role, rally
-    const X=w-m,tn=small?G.court().type.toUpperCase():G.court().name;const wd=Math.max(tn.length*6+7,74);plate(X-wd,m,wd,27);px(tn,X-4,m+4,CREAM,1,2);
+    const X=w-m,tn=small?SPECS[g.spec].name:G.court().name;const wd=Math.max(tn.length*6+7,74);plate(X-wd,m,wd,27);px(tn,X-4,m+4,CREAM,1,2);
     const p=g.mode==='player'?g.players[g.hero]:g.players.find(q=>q.goal==='FRAPPE')||g.srv||g.players[0];const role=p.role;
     hx.fillStyle=g.mode==='player'?GOLD:p.team?BLUE:RED;hx.fillRect(X-wd+4,m+14,15,10);px(role,X-wd+6,m+16,INK,1,0,false);px('ÉCH '+String(g.rally).padStart(2,'0'),X-4,m+15,g.rally>9?GOLD:DIM,1,2);
     if(g.mode==='player')px(G.style().name,X-4,m+32,DIM,1,2);
@@ -39,6 +39,6 @@ function drawHud(g,G,proj,calls,sound,pad){
   if(g.phase==='result'&&g.card){const r=g.card,W0=Math.min(w-10,210),H0=126,x=Math.round((w-W0)/2),y=Math.round((h-H0)/2);plate(x,y,W0,H0,.9);const col=r.winner?BLUE:RED;hx.fillStyle=col;hx.fillRect(x+1,y,W0-2,2);
     px(TEAMFR[r.winner]+' GAGNENT',w/2,y+9,col,W0>200?2:1,1);px(r.sets[0]+' - '+r.sets[1],w/2,y+30,CREAM,2,1);px(r.court,w/2,y+49,DIM,1,1);
     [['ÉCHANGE LE PLUS LONG',r.longest],['ROTATIONS / SWITCHS',r.rotations+' / '+r.switches],['XILO / GAGNANTS',r.xilos+' / '+r.winners],['STYLE',r.style]].forEach(([a,b],i)=>{px(a,x+8,y+63+i*11,DIM);px(b,x+W0-8,y+63+i*11,CREAM,1,2)});
-    const nx=STYLES[g.nextStyle??(g.styleIx+1)%STYLES.length].name;px('SUITE : '+nx,w/2,y+H0-12,GOLD,1,1)}
+    const nx=COURTS[g.lock?G.sister():SPECS[DEMO[(DEMO.indexOf(g.spec)+1)%DEMO.length]].courts[0]].name;px('SUITE : '+nx,w/2,y+H0-12,GOLD,1,1)}
   if(!sound&&!small)px('CLIC = SON',w-m,h-m-8,DIM,1,2);
 }
