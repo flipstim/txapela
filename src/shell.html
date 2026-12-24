@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Txapela</title>
+<meta name="claude:search" content="Txapela est un jeu d'arcade 3D de pelote basque en double, 2 contre 2, en vue isométrique façon diorama. Quatre pilotari jouent en démonstration derrière une page d'accueil qui montre les touches, sur des frontons et des trinquets éclairés de nuit ; le bouton Jouer lance une partie au clavier, à la manette ou au toucher. Jeu de sport, pala, chistera, Basque pelota game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#0b0d14;overflow:hidden;color:#f3e6c8;font:16px/1.4 system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;outline:0}
+#hud{position:fixed;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+#home{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;opacity:0;background:linear-gradient(90deg,#090b12f2 0,#090b12e0 34%,#090b1200 62%)}
+#home.on{opacity:1}[hidden]{display:none!important}
+.in{padding:28px 20px 28px clamp(20px,4.5vw,76px);width:min(50vw,680px);display:grid;gap:22px;margin:auto 0}
+i{display:inline-block;font-style:normal;line-height:0;vertical-align:middle}i canvas{image-rendering:pixelated;display:block}
+h1{margin:0;color:#f3e6c8;line-height:0}h1+p{margin:-8px 0 0;color:#f2b457;line-height:0}
+button{font:inherit;color:#f3e6c8;background:#1b1f2b;border:0;box-shadow:0 4px 0 #07080c;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:#2a3040}button:active{transform:translateY(3px);box-shadow:0 1px 0 #07080c}button:focus-visible{outline:3px solid #f2b457;outline-offset:3px}
+#play,#resume{background:#b8341f;padding:12px 26px}#play:hover,#resume:hover{background:#d04a31}
+.row{display:flex;flex-wrap:wrap;gap:12px}#styles{gap:8px}#styles button[aria-pressed=true]{background:#f2b457;color:#14110b}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 18px;align-items:center;color:#f3e6c8}dt{display:flex;gap:4px;justify-content:flex-end}dd{margin:0;line-height:0}dd i{margin-right:6px}#resume:not([hidden])~#play{background:#1b1f2b}
+kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;background:#e9dcc0;color:#1a1c24;box-shadow:0 4px 0 #8d8168}
+.lab{color:#a89f8c;line-height:0;margin:0 0 -10px}
+#help{position:fixed;left:10px;bottom:10px;background:#0b0c12b8;box-shadow:none;color:#a89f8c;padding:4px 10px}
+.t{display:none!important}
+@media(pointer:coarse){.k{display:none!important}.t{display:grid!important}}
+@media(max-aspect-ratio:115/100){#home{align-items:flex-end;background:linear-gradient(0deg,#090b12f7 0,#090b12ee 60%,#090b1200 88%)}.in{width:100%;margin:auto 0 0;gap:18px;padding:20px}}
+@media(max-width:480px){dl{gap:11px 12px}dt{gap:2px}kbd{min-width:25px;padding:0 5px}}
+@media(max-height:560px) and (min-aspect-ratio:115/100){.in{gap:12px;padding-block:12px}.lab{display:none}#play,#resume{padding:6px 20px}dl{gap:7px 14px}kbd{height:26px}}
+#boot{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Txapela, partie de pelote basque en double"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<main id="home"><div class="in">
+<h1><i id="name" data-t="Txapela"></i></h1>
+<p><i data-t="Pelote basque - 2 contre 2"></i></p>
+<div class="row"><button id="resume" hidden><i data-t="Reprendre" data-k="3"></i></button><button id="play"><i data-t="Jouer" data-k="3"></i></button><button id="watch"><i data-t="Regarder"></i></button></div>
+<dl class="k">
+<dt><kbd><i data-t="←"></i></kbd><kbd><i data-t="↑"></i></kbd><kbd><i data-t="↓"></i></kbd><kbd><i data-t="→"></i></kbd></dt><dd><i data-t="Bouger et viser"></i></dd>
+<dt><kbd><i data-t="Espace"></i></kbd></dt><dd><i data-t="Maintenir puis"></i> <i data-t="relâcher :"></i> <i data-t="frapper"></i></dd>
+<dt><kbd><i data-t="Maj"></i></kbd></dt><dd><i data-t="Plonger"></i></dd>
+<dt><kbd><i data-t="Tab"></i></kbd></dt><dd><i data-t="Changer de joueur"></i></dd>
+<dt><kbd><i data-t="H"></i></kbd></dt><dd><i data-t="Pause et aide"></i></dd>
+</dl>
+<dl class="t">
+<dt><i data-t="À gauche"></i></dt><dd><i data-t="Glisser : bouger"></i></dd>
+<dt><i data-t="À droite"></i></dt><dd><i data-t="Maintenir puis"></i> <i data-t="relâcher :"></i> <i data-t="frapper"></i></dd>
+<dt></dt><dd><i data-t="Balayer : plonger"></i></dd>
+</dl>
+<p class="lab"><i data-t="Style de jeu"></i></p>
+<div class="row" id="styles"><button><i data-t="Pala corta"></i></button><button><i data-t="Paleta cuero"></i></button><button><i data-t="Main nue"></i></button><button><i data-t="Chistera"></i></button></div>
+</div></main>
+<button id="help" hidden aria-label="Aide et pause"><i data-t="Aide"></i></button>
+<div id="boot">Txapela</div>
+<!-- pilotari.glb: rigged, animated model generated for this game (base64) -->
+<script id="glb" type="application/octet-stream">/*GLB*/</script>
+<!-- three.js r187 (MIT) + GLTFLoader + SkeletonUtils, inlined so the file works offline -->
+<script>/*THREE*/</script>
+<!-- the game: readable from here on -->
+<script>
+'use strict';
+/*GAME*/
+</script>
+</body>
+</html>
