@@ -1,0 +1,14 @@
+# Files in src/ that Wrangler does not upload as static assets (.gitignore syntax).
+# txapela.html is the built game, with its JavaScript, three.js and the GLB inlined,
+# and index.html redirects to it: they are the only files served.
+# The build sources below are never loaded at runtime. Patterns start with / so they
+# match only at the root of src/.
+/build.mjs
+/main.js
+/sim.js
+/courts.js
+/hud.js
+/audio.js
+/make-pilotari.mjs
+/three-entry.mjs
+/shell.html
