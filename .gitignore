@@ -21,3 +21,7 @@ build/
 *.so
 *.dylib
 *.exe
+
+# Game release bundles (single-file HTML and zip), published as release assets
+txapela-*.zip
+txapela-*/

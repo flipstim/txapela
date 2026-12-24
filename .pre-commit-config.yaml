@@ -22,6 +22,7 @@ repos:
     priority: 2
   - id: check-added-large-files
     name: "📁 filesystem /📝 files - check large files"
+    exclude: ^src/txapela\.html$
     priority: 20
   - id: check-case-conflict
     name: "📁 filesystem /📝 files - check case conflicts"
