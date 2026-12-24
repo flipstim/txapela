@@ -192,8 +192,8 @@ labels:
   color: "6fcb70"
 
 milestones:
-- title: v1.0.0
-  description: v1.0.0
+- title: v0.1.0
+  description: v0.1.0
   state: open
 - title: v2.0.0
   description: v2.0.0
