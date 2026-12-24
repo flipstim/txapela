@@ -7,7 +7,10 @@
 [global]
 include = ["README.md", "docs/**/*.md"]
 # Exclude rule documentation files (contain intentional violations as examples)
+# and CHANGELOG.md, which release-please generates with its own blank-line
+# and long-line layout.
 exclude = [
+  "CHANGELOG.md",
   "**/flavors/*.md",
   "docs/inline-configuration.md",
   "docs/markdownlint-comparison.md",
