@@ -6,6 +6,19 @@
 
 ## Features
 
+## Deploy
+
+The game is a static site on Cloudflare Workers Static Assets, served at <https://txapela.flipstim.xyz>.
+Cloudflare Workers Builds deploys every push to `main` with `npx wrangler deploy`, configured by [wrangler.jsonc](wrangler.jsonc).
+
+Only `src/index.html` and the built `src/txapela.html` are deployed: [src/.assetsignore](src/.assetsignore) lists the build sources that are not.
+
+Serve the game locally, as it is deployed, on <http://localhost:8787>:
+
+```shell
+npx wrangler@4 dev
+```
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.

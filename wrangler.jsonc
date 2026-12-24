@@ -1,0 +1,26 @@
+{
+  // Editor completion and validation against the Wrangler 4 configuration schema.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  // Worker name: Workers Builds deploys to this existing Worker.
+  "name": "flipstim-txapela",
+  // Workers runtime behaviour this deploy is pinned to.
+  "compatibility_date": "2026-12-24",
+  // Static assets only: no Worker script, Cloudflare serves the files as they are.
+  "assets": {
+    // The game is served from src/; src/.assetsignore keeps the build sources out.
+    "directory": "./src",
+  },
+  // Public hostname of the game.
+  "routes": [
+    {
+      // Hostname only, without path or wildcard, as a Custom Domain requires.
+      "pattern": "txapela.flipstim.xyz",
+      // Custom Domain: Cloudflare manages its DNS record and certificate.
+      "custom_domain": true,
+    },
+  ],
+  // Keep the workers.dev URL, which Wrangler turns off when routes is set; Cloudflare Access restricts it.
+  "workers_dev": true,
+  // Keep Preview URLs, also restricted by Cloudflare Access; set here so a deploy never changes them.
+  "preview_urls": true,
+}
