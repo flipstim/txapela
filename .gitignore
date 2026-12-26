@@ -29,3 +29,6 @@ txapela-*/
 # Cloudflare Wrangler
 .wrangler/
 node_modules/
+
+# Intermediate files of the game build
+out/
