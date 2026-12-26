@@ -10,7 +10,7 @@ repository:
   # A short description of the repository that will show up on GitHub
   description: Txapela project
   # A URL with more information about the repository
-  homepage: https://github.com/nlamirault/txapela
+  homepage: https://github.com/flipstim/txapela
   # A comma-separated list of topics to set on the repository
   topics: []
   # Either `true` to make the repository private, or `false` to make it public.
