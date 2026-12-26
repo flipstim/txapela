@@ -23,4 +23,8 @@
   "workers_dev": true,
   // Keep Preview URLs, also restricted by Cloudflare Access; set here so a deploy never changes them.
   "preview_urls": true,
+  // Worker Previews settings: `wrangler preview`, run by Workers Builds on non-production branches,
+  // refuses a configuration without this block. Empty: Previews have no bindings, vars or secrets,
+  // and the assets, compatibility date and routes above stay top level.
+  "previews": {},
 }
