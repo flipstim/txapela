@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0](https://github.com/flipstim/txapela/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### 🚀 Features
+
+* add a favicon and an iOS home screen icon ([#11](https://github.com/flipstim/txapela/issues/11)) ([95c7eb7](https://github.com/flipstim/txapela/commit/95c7eb73a40786e8ba802cccf9d5a7c3cab876d3))
+* **game:** add mur à gauche, jai alai and specialty picker ([#6](https://github.com/flipstim/txapela/issues/6)) ([c70862f](https://github.com/flipstim/txapela/commit/c70862f8d0d8992d64383ee359263f14d73afbc1))
+* **game:** add opening sequence, touch controls and match formats ([#10](https://github.com/flipstim/txapela/issues/10)) ([323039c](https://github.com/flipstim/txapela/commit/323039c80a1fa65c78953d12580aa0a17d86ce82))
+
+
+### 🐛 Bug Fixes
+
+* **ci:** exclude release-please CHANGELOG from rumdl ([#8](https://github.com/flipstim/txapela/issues/8)) ([6877b61](https://github.com/flipstim/txapela/commit/6877b617e1f4c67d564ad7b46393da4712a49b11))
+
+
+### 🚨 Maintenance
+
+* **deploy:** add a previews block for Worker Previews builds ([#12](https://github.com/flipstim/txapela/issues/12)) ([9f3b61b](https://github.com/flipstim/txapela/commit/9f3b61b267948a75a1f3faeef5437fd2433f1e26))
+* **deploy:** add wrangler config and stop serving build sources ([#9](https://github.com/flipstim/txapela/issues/9)) ([06041e7](https://github.com/flipstim/txapela/commit/06041e7df6e85fbf45b673a2087419055e83584c))
+
 ## 0.1.0 (2026-12-24)
 
 
