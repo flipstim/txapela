@@ -1,23 +1,16 @@
 # txapela
 
+<img src="assets/logo.svg" alt="Txapela logo" width="128" align="right">
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/flipstim/txapela/blob/main/LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/flipstim/txapela/badge)](https://scorecard.dev/viewer/?uri=github.com/flipstim/txapela)
 [![CII Best Practices](https://bestpractices.coreinfrastructure.org/projects/xxxxxx/badge)](https://bestpractices.coreinfrastructure.org/projects/xxxxxxx)
 
-## Features
-
-## Deploy
-
-The game is a static site on Cloudflare Workers Static Assets, served at <https://txapela.flipstim.xyz>.
-Cloudflare Workers Builds deploys every push to `main` with `npx wrangler deploy`, configured by [wrangler.jsonc](wrangler.jsonc).
-
-Only `src/index.html` and the built `src/txapela.html` are deployed: [src/.assetsignore](src/.assetsignore) lists the build sources that are not.
-
-Serve the game locally, as it is deployed, on <http://localhost:8787>:
-
-```shell
-npx wrangler@4 dev
-```
+Txapela is a 3D arcade game of Basque pelota that runs in the browser, in French, in an isometric diorama view.
+Two teams of two pilotari play bare-handed (main nue), with a pala corta, a paleta or a chistera,
+on a village fronton, in a mur à gauche, on a jai alai cancha or in a trinquet.
+Play a short game or an official match, two sets of 15 points and a decider of 10, against beginner, seasoned or champion opponents,
+with a keyboard, a gamepad or a touch screen, on <https://txapela.flipstim.xyz>.
 
 ## Contributing
 
