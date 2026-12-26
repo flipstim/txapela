@@ -14,7 +14,10 @@ const SFX=(()=>{
   function burst(v,d,type,f0,q=1,f1){if(!ac||ac.state!=='running')return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.frequency.setValueAtTime(f0,now());if(f1)f.frequency.exponentialRampToValueAtTime(f1,now()+d);f.Q.value=q;env(g,v,.001,d);s.connect(f).connect(g);g.connect(out);g.connect(send);s.start(now(),Math.random());s.stop(now()+d+.05)}
   function tone(v,d,type,f0,f1,a=.001,delay=0){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=now()+delay;o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(out);g.connect(send);o.start(t);o.stop(t+a+d+.05)}
   return{start,room,get on(){return!!ac&&ac.state==='running'},
-    pala(p,style){const hand=style==='mano';burst(.55*p,.035,'highpass',hand?900:1900);burst(.7*p,.06,'bandpass',hand?420:980,2.2);tone(.6*p,.09,'sine',hand?240:620,hand?90:210);if(style==='chistera')burst(.25,.16,'bandpass',2400,3,700)},
+    /* txalaparta: two players on wooden planks, speeding up */
+    txalaparta(){const n=[330,392,440,523];let t=1.2;for(let i=0;i<34&&t<5;i++){const f=n[(i*7+(i%3))%4];tone(.3,.11,'triangle',f,f*.96,.001,t);tone(.12,.05,'sine',f*2.7,f*2.6,.001,t);t+=i%2?lerp(.3,.13,i/34):lerp(.16,.09,i/34)}},
+    basket(){burst(.4,.05,'bandpass',760,1.4);burst(.22,.14,'bandpass',2600,2,1300);tone(.25,.07,'triangle',260,140)},
+    pala(p,style){if(style==='chistera'){burst(.42*p,.2,'bandpass',900,1.6,3000);tone(.2*p,.06,'triangle',420,180);return}const hand=style==='mano';burst(.55*p,.035,'highpass',hand?900:1900);burst(.7*p,.06,'bandpass',hand?420:980,2.2);tone(.6*p,.09,'sine',hand?240:620,hand?90:210);},
     wall(p){burst(.5*p,.05,'bandpass',620,1.4);tone(.5*p,.1,'sine',210,75)},floor(p){burst(.22*p,.04,'lowpass',900);tone(.28*p,.07,'sine',170,70)},wood(p){tone(.4*p,.08,'triangle',340,190);burst(.2*p,.04,'bandpass',800,2)},
     net(p){burst(.3*p,.16,'bandpass',2100,1.2,500);burst(.14*p,.22,'highpass',3200)},
     chapa(){for(const[f,v,d]of[[186,.4,.5],[291,.3,.42],[437,.22,.34],[713,.16,.26],[1180,.1,.18]])tone(v,d,'triangle',f,f*.97);burst(.5,.07,'bandpass',1500,1)},
