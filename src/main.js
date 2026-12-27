@@ -197,7 +197,7 @@ let needCourt=false;
 
 /* ---------- home screen: name, keys, style; the demo keeps playing behind ---------- */
 const $=i=>document.getElementById(i),home=$('home'),helpB=$('help');let homeOpen=true,homeK=1,held=false,specSel=0,official=true,level=1;const styleSel=SPECS.map(s=>s.styles[0]);
-document.querySelectorAll('[data-t]').forEach(pxDom);
+TX.apply();
 const press_=(row,i)=>row.querySelectorAll('button').forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);pxDom(b.firstElementChild)});
 /* the instruments on offer follow the specialty; the court behind the page changes with the choice */
 function pickSpec(i,show=true){specSel=i;press_($('specs'),i);const S=SPECS[i];$('styles').innerHTML=S.styles.map(id=>`<button><i data-t="${STYLES.find(s=>s.id===id).name}"></i></button>`).join('');press_($('styles'),S.styles.indexOf(styleSel[i]));if(show)preview()}
@@ -205,8 +205,16 @@ function pickStyle(k){styleSel[specSel]=SPECS[specSel].styles[k];press_($('style
 function preview(){if(!held){stop=0;calls=[];G.choose(specSel,styleSel[specSel])}}
 function pickLevel(k){level=k;press_($('level'),k)}
 function pickFmt(k){official=k===0;press_($('fmt'),k)}
+/* settings and about pages, shown in place of the menu */
+let page=null,relAsked=false;const pressLang=()=>{for(const b of $('lang').children)b.setAttribute('aria-pressed',b.value===TX.lang)};
+function showPage(p){const was=page;page=p;$('menu').hidden=!!p;for(const s of document.querySelectorAll('.page'))s.hidden=s.id!==p;for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.page===p);home.scrollTop=0;if(p==='about')release();
+  if(p)$(p).querySelector(p==='settings'?'[aria-pressed=true]':'.back').focus({preventScroll:true});else if(was)$('nav').querySelector(`[data-page=${was}]`).focus({preventScroll:true})}
+/* the version is the latest release on GitHub; the one known when the game was built stays on screen if GitHub cannot be reached */
+async function release(){if(relAsked)return;relAsked=true;try{const r=await fetch('https://api.github.com/repos/flipstim/txapela/releases/latest',{headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout?.(5000)});if(!r.ok)return;const v=/^v?(\d[\w.+-]*)$/.exec((await r.json()).tag_name||'');if(v)$('ver').textContent=v[1]}catch{relAsked=false}}
+pressLang();$('lang').onclick=e=>{const b=e.target.closest('button');if(b){TX.set(b.value);pressLang()}};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)showPage(page===b.dataset.page?null:b.dataset.page)};for(const b of document.querySelectorAll('.back'))b.onclick=()=>showPage(null);
 function openHome(){if(homeOpen)return;homeOpen=true;cine=null;held=G.g.mode==='player'||G.g.user;for(const k in keys)keys[k]=false;G.g.players.forEach(p=>p.charge=-1);home.hidden=false;helpB.hidden=pad.hidden=true;stick.on=false;$('resume').hidden=!held;$('watch').hidden=held;{const t=$('play').firstElementChild;t.dataset.t=held?'Nouvelle partie':'Jouer';t.dataset.k=held?2:3;pxDom(t)}(held?$('resume'):$('play')).focus({preventScroll:true})}
-function closeHome(){homeOpen=false;if(held&&G.g.mode!=='player'){G.takeOver();hintT=6;armed=true}held=false;home.hidden=true;helpB.hidden=pad.hidden=false;canvas.focus({preventScroll:true});if(G.g.mode==='player')G.touch()}
+function closeHome(){if(page)showPage(null);homeOpen=false;if(held&&G.g.mode!=='player'){G.takeOver();hintT=6;armed=true}held=false;home.hidden=true;helpB.hidden=pad.hidden=false;canvas.focus({preventScroll:true});if(G.g.mode==='player')G.touch()}
 function sound(){if(!SFX.on){SFX.start();setTimeout(()=>SFX.room(G.court().hall?'trinquet':'fronton',G.court().wet),60)}}
 function play(){const g=G.g;sound();G.reseed(Date.now()%2147483647);g.tier=0;g.freshPending=false;stop=0;calls=[];held=false;G.choose(specSel,styleSel[specSel],{user:true,official,level,need:2});closeHome();if(g.mode!=='player')G.takeOver();g.idle=g.idleTotal=-5;hintT=8;armed=true}
 addEventListener('wheel',e=>{if(homeOpen)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),1,4)},{passive:false});addEventListener('keydown',e=>{if(homeOpen||e.ctrlKey||e.metaKey)return;if(e.key==='+'||e.key==='=')zoom=Math.min(4,zoom*1.25);else if(e.key==='-')zoom=Math.max(1,zoom/1.25)});
@@ -222,7 +230,7 @@ function toCourt(sx,sy){const rx=Math.cos(AZ),rz=-Math.sin(AZ),ux=-Math.sin(AZ),
 /* a sandboxed frame may forbid gamepads: getGamepads() then throws, so ask once and give up quietly */
 let padOK=!!navigator.getGamepads;
 function getPad(){if(!padOK)return null;try{for(const g of navigator.getGamepads())if(g&&g.connected)return g}catch{padOK=false}return null}
-function readMove(){if((stick.on||G.g.players[G.g.hero].charge>=0)&&G.g.mode==='player')G.touch();if(homeOpen){const a=!!getPad()?.buttons[0]?.pressed;if(a&&!padPrev.a){padPrev={a};held?closeHome():play();return}padPrev={a};return}
+function readMove(){if((stick.on||G.g.players[G.g.hero].charge>=0)&&G.g.mode==='player')G.touch();if(homeOpen){const a=!!getPad()?.buttons[0]?.pressed;if(a&&!padPrev.a&&!page){padPrev={a};held?closeHome():play();return}padPrev={a};return}
   let x=0,y=0;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyW||keys.ArrowUp)y++;if(keys.KeyS||keys.ArrowDown)y--;if(stick.on){x+=stick.x;y+=stick.y}
   const gp=getPad();
   if(gp){const dz=v=>Math.abs(v)>.25?v:0;const ax=dz(gp.axes[0]||0)+(gp.buttons[15]?.pressed?1:0)-(gp.buttons[14]?.pressed?1:0),ay=-dz(gp.axes[1]||0)+(gp.buttons[12]?.pressed?1:0)-(gp.buttons[13]?.pressed?1:0);const now={a:gp.buttons[0]?.pressed,b:gp.buttons[1]?.pressed||gp.buttons[5]?.pressed,y:gp.buttons[2]?.pressed||gp.buttons[3]?.pressed};
@@ -232,7 +240,7 @@ function readMove(){if((stick.on||G.g.players[G.g.hero].charge>=0)&&G.g.mode==='
   const l=hyp(x,y);if(l>1){x/=l;y/=l}if(l>.1&&G.g.mode==='player')G.touch();if(Object.keys(USE).some(k=>keys[k])&&G.g.mode==='player')G.touch();
   if(G.g.mode==='player'&&!script){const[a,b]=toCourt(x,y);G.input.mx=a;G.input.mz=b}}
 let script=null;
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(homeOpen){if(/^Digit[1-4]$/.test(e.code))pickSpec(+e.code[5]-1);else if((e.code==='Escape'||e.code==='KeyH')&&!e.repeat)closeHome();else if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&!e.target.closest?.('button')){e.preventDefault();held?closeHome():play()}return}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(homeOpen){if(page){if(e.code==='Escape'&&!e.repeat)showPage(null);return}if(/^Digit[1-4]$/.test(e.code))pickSpec(+e.code[5]-1);else if((e.code==='Escape'||e.code==='KeyH')&&!e.repeat)closeHome();else if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&!e.target.closest?.('button')){e.preventDefault();held?closeHome():play()}return}
   if((e.code==='KeyH'||e.code==='Escape')&&!e.repeat){openHome();return}
   const first=G.g.mode!=='player';if(USE[e.code])e.preventDefault();if(e.repeat)return;
   if(!USE[e.code]&&!first)return;keys[e.code]=true;
@@ -303,7 +311,7 @@ function frame(){
 /* ---------- test contract ---------- */
 const R2=v=>Math.round(v*100)/100;
 window.__game={
-  version:'0.9.3',three:T.REVISION,renderer,scene,
+  lang:TX.lang,version:'0.10.0',three:T.REVISION,renderer,scene,
   state(){const g=G.g,b=g.ball;return{slow:!!cine,t:R2(g.t),home:homeOpen,touch:touchOn,assist:g.assist,mode:g.mode,phase:g.phase,specialty:SPECS[g.spec].id,level:LEVELS[g.level].id,user:g.user,official:g.official,target:G.target(),history:g.history.map(q=>[...q]),carrying:g.ball?.carry?.id??null,courtType:G.court().type,court:G.court().id,style:G.style().id,score:[...g.score],sets:[...g.sets],match:g.matchNo,server:g.server,turn:g.turn,rally:g.rally,longest:Math.max(g.longest,g.rally),rotations:g.rotations,switches:g.switches,streak:{...g.streak},tier:g.tier,winners:g.winners,xilos:g.xilos,faults:g.faults,lets:g.lets,watchdogs:g.watchdogs,seed:g.seed,idle:R2(g.idleTotal),controlled:g.mode==='player'?g.players[g.hero].id:null,callout:g.callout?.text??null,lastPoint:g.lastPoint??null,quality:qual,
     ball:b?{x:R2(b.x),y:R2(b.y),z:R2(b.z),vx:R2(b.vx),vy:R2(b.vy),vz:R2(b.vz),live:!!b.live,leg:b.leg,bounces:b.n,intent:b.intent}:null,
     players:g.players.map(p=>({id:p.id,team:TEAMS[p.team],role:p.role,x:R2(p.x),z:R2(p.z),goal:p.goal,swinging:!!p.swing,lunging:p.lungeT>=0,charge:p.charge})),goals:Object.fromEntries(g.players.map(p=>[p.id,p.goal]))}},
@@ -319,7 +327,7 @@ window.__game={
     case'score':g.score=[...a.score];if(a.sets)g.sets=[...a.sets];break;
     case'point':if(g.phase==='serve'){g.phase='rally';g.ball??={x:0,y:1,z:5,vx:0,vy:0,vz:0,sx:0,sy:0,leg:0,n:0}}G.award(a.team??0,a.text??'PUNTUA',a.why??'winner');break;
     case'endMatch':g.need=2;g.sets=[1,1];g.score=a.team===1?[0,2]:[2,0];return this.act('point',{team:a.team??0});
-    case'play':play();break;case'zoom':zoom=zoomK=clamp(a.level??1,1,4);break;case'home':a.open===false?closeHome():openHome();if(a.now)homeK=homeOpen?1:0;break;
+    case'play':play();break;case'lang':TX.set(a.lang);pressLang();break;case'page':showPage(a.page??null);break;case'zoom':zoom=zoomK=clamp(a.level??1,1,4);break;case'home':a.open===false?closeHome():openHome();if(a.now)homeK=homeOpen?1:0;break;
     case'serve':G.startServe();break;case'release-control':g.idle=99;script=null;break;case'reset':G.newMatch();G.startServe();break;
     default:return{error:'unknown action',actions:['advance','pause','resume','render','court','choose','style','seed','takeOver','move','press','release','swing','lunge','swap','point','endMatch','serve','release-control','reset','quality','play','home','title']}}return this.state()}
 };
