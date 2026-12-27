@@ -6,6 +6,7 @@
 /build.mjs
 /main.js
 /sim.js
+/i18n.js
 /gfx.js
 /courts.js
 /hud.js

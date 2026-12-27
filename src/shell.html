@@ -24,6 +24,9 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 18px;
 kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;background:#f3e6c81a;border:1px solid #f3e6c855;border-radius:4px;color:#f3e6c8;box-sizing:border-box}
 .lab{color:#a89f8c;margin:0 0 5px}.lab i{font-size:14px;letter-spacing:.16em}
 .in3{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.in3 span{display:inline-flex;align-items:center;gap:8px}.in3 i{margin:0}
+/* settings and about: same column as the menu, one at a time; their buttons stay in the corner */
+#nav{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}#nav button{background:#0b0c1299;min-height:44px;padding:6px 14px}#nav button[aria-pressed=true]{background:#f3e6c8;color:#14110b}
+h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:center}.logo{line-height:0}.logo svg{width:min(100%,430px);height:auto;overflow:visible;filter:drop-shadow(0 2px 0 #2a1606) drop-shadow(0 10px 28px #000c)}.logo .l{opacity:1!important;animation:none!important}.cr{text-transform:none;letter-spacing:.02em}#ver{color:#fff}
 #help{position:fixed;left:14px;bottom:12px;background:#0b0c1299;color:#a89f8c;padding:4px 10px}
 .t{display:none!important}
 .touch .k{display:none!important}.touch .t{display:grid!important}
@@ -40,13 +43,14 @@ kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 
 #bdive:active,#bswap:active{background:#3a4258}
 .touch #help{left:auto;right:10px;bottom:auto;top:108px}
 @media(max-height:560px) and (min-aspect-ratio:115/100){.touch #help{top:auto;right:auto;left:50%;bottom:8px;transform:translateX(-50%)}#stick{width:118px;height:118px;bottom:14px}#bhit{width:104px;height:104px;bottom:18px}#bdive{right:130px;bottom:14px}#bswap{right:92px;bottom:126px}}
+@media(max-width:480px){#nav{top:10px;right:10px}}
 .touch .go{position:sticky;bottom:0;z-index:1;padding:8px 0 12px;background:linear-gradient(90deg,#07080d 55%,#07080d00);order:9}
-@media(max-aspect-ratio:115/100){#home{align-items:flex-end;background:linear-gradient(0deg,#090b12f7 0,#090b12ee 60%,#090b1200 88%)}.in{width:100%;margin:auto 0 0;gap:18px;padding:20px}}
+@media(max-aspect-ratio:115/100){.touch .go{background:#090b12}}
+@media(max-aspect-ratio:115/100){#home{align-items:flex-end;background:linear-gradient(0deg,#090b12f7 0,#090b12ee 60%,#090b1200 88%)}.in{width:100%;margin:auto 0 0;gap:18px;padding:20px}#menu{padding-top:68px;gap:14px}}
 @media(max-width:480px){dl{gap:11px 12px}dt{gap:2px}kbd{min-width:25px;padding:0 5px}}
 @media(max-height:560px) and (min-aspect-ratio:115/100){h1 svg{width:min(56vw,270px)}h1+p{font-size:.8em;margin-top:-6px}#home{background:linear-gradient(90deg,#090b12f2 0,#090b12e6 50%,#090b1200 85%)}.in{width:min(84vw,680px);gap:11px;padding-block:10px}.lab{display:none}.sm button{min-height:36px;padding:4px 9px}#play,#resume{padding:6px 20px}dl{gap:7px 14px}kbd{height:26px}}
 /* opening: everything here moves with transform and opacity only, so it stays smooth while the game is being built */
-@font-face{font-family:Cinzel;font-weight:600;src:url(data:font/woff2;base64,/*FONT*/) format('woff2')}
-#boot{position:fixed;inset:0;z-index:9;overflow:hidden;background:#050609;color:#f3e6c8;font:600 14px/1 Cinzel,Georgia,serif;letter-spacing:.32em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#boot{position:fixed;inset:0;z-index:9;overflow:hidden;background:#050609;color:#f3e6c8;font:700 14px/1 CinzelC,Georgia,serif;letter-spacing:.32em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #boot .shot{position:absolute;inset:0;animation:push 14s cubic-bezier(.2,.5,.3,1) both}
 #boot .shot>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:36% 60%}
 #still{opacity:0}
@@ -77,13 +81,24 @@ kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 
 <div id="boot" role="status" aria-label="Txapela, chargement">
 <div class="shot"><img id="still" alt="" src="data:image/jpeg;base64,/*STILL*/"><video id="film" muted playsinline autoplay preload="auto" aria-hidden="true" src="data:video/mp4;base64,/*FILM*/"></video></div>
 <div class="shade"></div><div id="flare"></div>
-<div class="ttl">/*TITLE*/<p>PELOTE BASQUE</p></div>
-<div class="load"><span id="step">CHARGEMENT</span><span id="pct">0 %</span><div class="line"><div id="fillb"></div></div></div>
+<div class="ttl">/*TITLE*/<p data-i="Pelote basque">PELOTE BASQUE</p></div>
+<div class="load"><span id="step" data-i="Chargement">CHARGEMENT</span><span id="pct">0 %</span><div class="line"><div id="fillb"></div></div></div>
 <div class="white"></div>
 </div>
-<canvas id="c" tabindex="0" aria-label="Txapela, partie de pelote basque en double"></canvas>
+<canvas id="c" tabindex="0" data-a="Txapela, partie de pelote basque en double" aria-label="Txapela, partie de pelote basque en double"></canvas>
 <canvas id="hud" aria-hidden="true"></canvas>
-<main id="home"><div class="in">
+<main id="home">
+<nav id="nav"><button data-page="settings"><i data-t="Réglages"></i></button><button data-page="about"><i data-t="À propos"></i></button></nav>
+<section class="in page" id="settings" hidden><h2><i data-t="Réglages" data-k="4"></i></h2>
+<div class="pick"><p class="lab" id="langlab"><i data-t="Langue"></i></p>
+<div class="row sm" id="lang" role="group" aria-labelledby="langlab"><button lang="fr" value="fr"><i>Français</i></button><button lang="es" value="es"><i>Español</i></button><button lang="en" value="en"><i>English</i></button><button lang="eu" value="eu"><i>Euskara</i></button></div></div>
+<div class="row"><button class="back"><i data-t="Retour"></i></button></div></section>
+<section class="in page" id="about" hidden><h2><i data-t="À propos" data-k="4"></i></h2>
+<div class="logo" role="img" aria-label="Txapela">/*TITLE*/</div>
+<p><i data-t="Version"></i> <i id="ver">/*VERSION*/</i></p>
+<p><i class="cr">Copyright (C) Flipstim</i></p>
+<div class="row"><button class="back"><i data-t="Retour"></i></button></div></section>
+<div class="in" id="menu">
 <h1 id="name" aria-label="Txapela">/*TITLE*/</h1>
 <p><i data-t="Pelote basque - 2 contre 2"></i></p>
 <div class="pick"><p class="lab"><i data-t="Spécialité"></i></p>
@@ -91,7 +106,7 @@ kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 
 <div class="two"><div class="pick"><p class="lab"><i data-t="Instrument"></i></p>
 <div class="row sm" id="styles"></div></div>
 <div class="pick"><p class="lab"><i data-t="Partie"></i></p>
-<div class="row sm" id="fmt"><button aria-label="Officielle : deux manches de 15 et une belle de 10"><i data-t="15 - 15 - 10"></i></button><button aria-label="Courte : manches de 3 points"><i data-t="Courte"></i></button></div></div></div>
+<div class="row sm" id="fmt"><button data-a="Officielle : deux manches de 15 et une belle de 10" aria-label="Officielle : deux manches de 15 et une belle de 10"><i data-t="15 - 15 - 10"></i></button><button data-a="Courte : manches de 3 points" aria-label="Courte : manches de 3 points"><i data-t="Courte"></i></button></div></div></div>
 <div class="pick"><p class="lab"><i data-t="Adversaires"></i></p>
 <div class="row sm" id="level"><button><i data-t="Débutant"></i></button><button><i data-t="Confirmé"></i></button><button><i data-t="Champion"></i></button></div></div>
 <div class="row go"><button id="resume" hidden><i data-t="Reprendre" data-k="3"></i></button><button id="play"><i data-t="Jouer" data-k="3"></i></button><button id="watch"><i data-t="Regarder"></i></button></div>
@@ -106,9 +121,13 @@ kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 
 <dt><i data-t="Lâcher"></i></dt><dd><i data-t="Placement auto"></i></dd>
 </dl>
 </div></main>
-<div id="pad" hidden><div id="stick" aria-label="Stick : bouger et viser"><div id="knob"></div></div>
-<button id="bswap" aria-label="Changer d'équipier"><i data-t="Équipier" data-k="1"></i></button><button id="bdive" aria-label="Plonger"><i data-t="Plonger" data-k="1"></i></button><button id="bhit" aria-label="Frapper : maintenir puis relâcher"><i data-t="Frapper"></i></button></div>
-<button id="help" hidden aria-label="Aide et pause"><i data-t="Aide"></i></button>
+<div id="pad" hidden><div id="stick" data-a="Stick : bouger et viser" aria-label="Stick : bouger et viser"><div id="knob"></div></div>
+<button id="bswap" data-a="Changer d'équipier" aria-label="Changer d'équipier"><i data-t="Équipier" data-k="1"></i></button><button id="bdive" data-a="Plonger" aria-label="Plonger"><i data-t="Plonger" data-k="1"></i></button><button id="bhit" data-a="Frapper : maintenir puis relâcher" aria-label="Frapper : maintenir puis relâcher"><i data-t="Frapper"></i></button></div>
+<button id="help" hidden data-a="Aide et pause" aria-label="Aide et pause"><i data-t="Aide"></i></button>
+<script>
+/*I18N*/
+TX.apply();
+</script>
 <script>
 /* Loader. The heavy scripts below are inert text: they start one by one, after the opening is on screen. */
 {const $=i=>document.getElementById(i),boot=$('boot'),film=$('film'),t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -118,10 +137,10 @@ const still=()=>{$('still').style.opacity=1;film.style.opacity=0};
 film.addEventListener('error',still);film.play()?.catch(still);if(calm)still();
 /* the page paints between two steps, even in a hidden tab where animation frames stop */
 const breathe=()=>new Promise(r=>{let k=0;const go=()=>{if(!k++)setTimeout(r,0)};requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,120)});
-window.__load=(v,label)=>{boot.dataset.v=v;$('fillb').style.transform=`scaleX(${v})`;if(label)$('step').textContent=label;return breathe()};
-window.__fail=t=>{$('step').textContent=t;$('pct').textContent=''};
+window.__load=(v,label)=>{boot.dataset.v=v;$('fillb').style.transform=`scaleX(${v})`;if(label)$('step').textContent=TX.t(label);return breathe()};
+window.__fail=t=>{$('step').textContent=TX.t(t);$('pct').textContent=''};
 /* resolves when the opening may give way to the court: at the end of the shot, or at once on a key, click or touch */
-window.__curtain=()=>new Promise(r=>{done=true;const go=()=>{if(skip||performance.now()-t0>FILM)r();else setTimeout(go,60)};if(performance.now()-t0<FILM-900)$('step').textContent=matchMedia('(pointer:coarse)').matches?'TOUCHE POUR PASSER':'UNE TOUCHE POUR PASSER';go()});
+window.__curtain=()=>new Promise(r=>{done=true;const go=()=>{if(skip||performance.now()-t0>FILM)r();else setTimeout(go,60)};if(performance.now()-t0<FILM-900)$('step').textContent=matchMedia('(pointer:coarse)').matches?TX.t('TOUCHE POUR PASSER'):TX.t('UNE TOUCHE POUR PASSER');go()});
 const jump=e=>{if(!$('boot'))return;if(e.type==='keydown'){e.stopImmediatePropagation();e.preventDefault()}if(done)skip=true};
 addEventListener('keydown',jump,true);boot.addEventListener('pointerdown',jump);
 const run=id=>{const s=document.createElement('script');s.textContent=$(id).textContent;document.body.append(s);$(id).remove()};
