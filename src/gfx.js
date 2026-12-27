@@ -110,7 +110,7 @@ const SKYF=`uniform vec3 cT,cM,cH,cS,sD;uniform float night,t;varying vec3 vd;
     vec3 c=mix(cH,cM,smoothstep(0.,.22,y));c=mix(c,cT,smoothstep(.15,.7,y));c+=cS*(pow(sun,6.)*.35+pow(sun,60.)*1.2+smoothstep(.9994,.9998,sun)*40.*(1.-night));
     vec2 q=d.xz/(y+.12)*1.1;float k=smoothstep(.48,.78,fb(q*vec2(.8,1.5)+t*.004+3.));vec3 kc=mix(cT*.55+cM*.35,cS*1.1+cH*.6,pow(sun,3.)*.8+.18)*mix(1.,.5,night);c=mix(c,kc,k*.8*smoothstep(.02,.16,y));
     float a=atan(d.x,d.z);if(night>.5)c+=step(.9975,h2(floor(d.xz/(y+.3)*170.)))*(1.-k)*smoothstep(.1,.4,y)*.5;
-    for(int i=0;i<3;i++){float fi=float(i),m=.115-.035*fi+.07*(fb(vec2(a*(2.2+fi*1.7)+fi*9.,fi))-.5)+.018*fb(vec2(a*19.,fi));vec3 mc=mix(cH*.75,cT*.22,.32+fi*.3);c=mix(c,mc*mix(1.,.6,night),smoothstep(m+.0025,m-.0025,d.y));}
+    for(int i=0;i<3;i++){float fi=float(i),m=.115-.035*fi+.07*(fb(vec2(a*(2.2+fi*1.7)+fi*9.,fi))-.5)+.018*fb(vec2(a*19.,fi));vec3 mc=mix(mix(cH*.7,cT*.45,.35),mix(vec3(.10,.19,.07),vec3(.045,.10,.035),fb(vec2(a*30.,d.y*60.))),(1.-night)*(.25+fi*.33));if(night>.5)mc=mix(cH*.75,cT*.22,.32+fi*.3);c=mix(c,mc*mix(1.,.6,night),smoothstep(m+.0025,m-.0025,d.y));}
     gl_FragColor=vec4(c,1.);}`;
 function skyMat(o){const c=v=>({value:new T.Color(v[0]).multiplyScalar(v[1])});return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{cT:c(o.top),cM:c(o.mid),cH:c(o.hor),cS:c(o.sun),sD:{value:new T.Vector3(...o.dir)},night:{value:o.night},t:{value:0}},vertexShader:'varying vec3 vd;void main(){vd=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:SKYF})}
 

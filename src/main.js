@@ -53,9 +53,9 @@ function tools(){
 const mFelt=SM({color:'#15151a',roughness:.95},{s:9,n:.8,a:.5}),mGold=new T.MeshStandardMaterial({color:'#e8b04a',roughness:.5,emissive:'#e8b04a',emissiveIntensity:.12,metalness:.8});
 function txapela(){const g=new T.Group(),M=(o,m,y,sx=1,sy=1,sz=1)=>{const q=new T.Mesh(o,m);q.position.y=y;q.scale.set(sx,sy,sz);q.castShadow=true;g.add(q)};
   M(new T.SphereGeometry(.29,40,18),mFelt,.075,1,.36,.98);M(new T.CylinderGeometry(.135,.13,.06,30),mFelt,0);const e=new T.TorusGeometry(.142,.008,8,56);e.rotateX(Math.PI/2);M(e,mGold,.012);M(new T.CylinderGeometry(.012,.018,.07,6),mFelt,.19);g.rotation.z=.12;g.scale.setScalar(.66);g.visible=false;return g}
-const TINT={shirt:{AV:'#f3efe4',AR:'#dfe6ec'},sash:['#c8241a','#1d56b8'],acc:{AV:'#f0a63c',AR:'#4fb0a4'},skin:['#ffffff','#f4dccb','#fff2e8','#e6c6b0'],hair:['#ffffff','#5a5048','#ffd9a8','#8a8078'],strand:['#1d120b','#0f0b09','#4a2f17','#241c17'],iris:['#5a3418','#3f5a6a','#4a5a30','#3a2212'],beard:[.9,.35,.65,1]};
+const TINT={shirt:{AV:'#f3efe4',AR:'#eceae0'},sash:['#c41e1a','#008043'],acc:{AV:'#efb13a',AR:'#f6f1e4'},skin:['#ffffff','#f4dccb','#fff2e8','#e6c6b0'],hair:['#ffffff','#5a5048','#ffd9a8','#8a8078'],strand:['#1d120b','#0f0b09','#4a2f17','#241c17'],iris:['#5a3418','#3f5a6a','#4a5a30','#3a2212'],beard:[.9,.35,.65,1]};
 /* decals in the colours of the team: number and name on the back, a lauburu crest on the chest */
-const backs=n=>canvasTex(512,1024,(x)=>{const c=TINT.sash[n>1?1:0],F='RC,"Arial Narrow",Arial,sans-serif';x.clearRect(0,0,512,1024);x.fillStyle=c;x.textAlign='center';x.font='700 68px '+F;x.fillText(['GORRI','GORRI','URDIN','URDIN'][n],256,96);x.font='700 400px '+F;x.fillText(String(n%2+1),256,432);
+const backs=n=>canvasTex(512,1024,(x)=>{const c=TINT.sash[n>1?1:0],F='RC,"Arial Narrow",Arial,sans-serif';x.clearRect(0,0,512,1024);x.fillStyle=c;x.textAlign='center';x.font='700 68px '+F;x.fillText(['GORRI','GORRI','BERDE','BERDE'][n],256,96);x.font='700 400px '+F;x.fillText(String(n%2+1),256,432);
   x.save();x.translate(128,768);x.scale(1,2);x.beginPath();x.moveTo(-92,-96);x.lineTo(92,-96);x.lineTo(92,20);x.quadraticCurveTo(88,84,0,116);x.quadraticCurveTo(-88,84,-92,20);x.closePath();x.fill();x.lineWidth=7;x.strokeStyle='#e8c16a';x.stroke();x.fillStyle='#fff';x.translate(0,-4);x.scale(1.15,1.15);for(let k=0;k<4;k++){x.save();x.rotate(k*Math.PI/2);x.beginPath();x.moveTo(0,0);x.arc(0,-26,26,Math.PI/2,-Math.PI/2,true);x.arc(0,-39,13,-Math.PI/2,Math.PI/2);x.arc(0,-13,13,-Math.PI/2,Math.PI/2,true);x.fill();x.restore()}x.restore()});
 const actors=G0().map(p=>{
   const root=T.cloneSkinned(gltf.scene),mix=new T.AnimationMixer(root),A={},mats={};
@@ -65,7 +65,7 @@ const actors=G0().map(p=>{
     let m=shared[n];if(!m){m=o.material.clone();surface(m,SK[n]);(mats[n]??=[]).push(m);shared[n]=m}o.material=m;if(n==='Lens'){m.transparent=true;m.opacity=.2;m.depthWrite=false}
     parts_.push({o,mid:lod==='mid',part:PART[n]})});
   const show=near=>{for(const q of parts_)q.o.visible=(!q.part||pr[q.part].visible)&&q.mid!==near};
-  for(const m of mats.Gerriko)m.color.set(TINT.sash[p.team]);for(const m of mats.Skin)m.color.set(TINT.skin[n4]);for(const m of mats.Hair)m.color.set(TINT.hair[n4]);for(const m of mats.Helmet)m.color.set(p.team?'#1a4fae':'#bd2217');for(const m of[...mats.Strap,...mats.Frame])m.color.set('#101114');for(const m of mats.Lens)m.color.set('#a9c4d8');
+  for(const m of mats.Gerriko)m.color.set(TINT.sash[p.team]);for(const m of mats.Skin)m.color.set(TINT.skin[n4]);for(const m of mats.Hair)m.color.set(TINT.hair[n4]);for(const m of mats.Helmet)m.color.set(p.team?'#00793f':'#b81a18');for(const m of[...mats.Strap,...mats.Frame])m.color.set('#101114');for(const m of mats.Lens)m.color.set('#a9c4d8');
   for(const n in CL){const a=mix.clipAction(CL[n]);a.play();a.paused=true;a.weight=0;A[n]=a}
   const B={};root.traverse(o=>{if(o.isBone||o.name==='ToolSocket')B[o.name]=o});const tl=tools();tl.forEach(t=>B.ToolSocket.add(t));const tx=txapela();B.head.add(tx);root.scale.setScalar(1.06);scene.add(root);
   const ring=new T.Mesh(new T.RingGeometry(.5,.545,64),new T.MeshBasicMaterial({color:'#f2b457',transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;ring.renderOrder=2;scene.add(ring);
@@ -102,7 +102,7 @@ function animate(a,dt,al,time){
   if(aw>0){                                                               // reach: arm + tool point exactly at the ball at contact
     a.root.updateMatrixWorld(true);const up=a.B.upperArmR;up.getWorldPosition(v1);v2.copy(a.aim).sub(v1).normalize().negate();v3.set(0,0,-1).addScaledVector(v2,v2.z).normalize();const x3=new T.Vector3().crossVectors(v2,v3);m4.makeBasis(x3,v2,v3);q1.setFromRotationMatrix(m4);up.parent.getWorldQuaternion(q2).invert();q3.multiplyQuaternions(q2,q1);up.quaternion.slerp(q3,aw);a.B.foreArmR.quaternion.slerp(IDQ,aw);a.B.handR.quaternion.slerp(IDQ,aw)}
   if(a.role!==p.role){a.role=p.role;for(const m of a.mats.Accent)m.color.set(TINT.acc[p.role]);for(const m of a.mats.Shirt)m.color.set(TINT.shirt[p.role]);for(const m of a.mats.Band)m.color.set(TINT.acc[p.role]);a.acc.set(TINT.acc[p.role])}
-  const me=g.mode==='player'&&g.players[g.hero]===p,act=p.goal==='FRAPPE'&&g.phase==='rally';a.ring.position.set(x,.025,z);const op=(!me&&act?.26:.0)*(1-cineK)*(1-cerK);a.ring.material.opacity=lerp(a.ring.material.opacity,op,.2);a.ring.material.color.set(me?'#ffd27a':p.team?'#6f9bd6':'#d9523c');a.ring.scale.setScalar(me?1.05+.07*Math.sin(time*7)+(p.charge>0?p.charge*.5:0):1);
+  const me=g.mode==='player'&&g.players[g.hero]===p,act=p.goal==='FRAPPE'&&g.phase==='rally';a.ring.position.set(x,.025,z);const op=(!me&&act?.26:.0)*(1-cineK)*(1-cerK);a.ring.material.opacity=lerp(a.ring.material.opacity,op,.2);a.ring.material.color.set(me?'#ffd27a':p.team?'#3fbf78':'#d9523c');a.ring.scale.setScalar(me?1.05+.07*Math.sin(time*7)+(p.charge>0?p.charge*.5:0):1);
 }
 
 /* ---------- ball, trail, landing mark ---------- */
@@ -180,7 +180,7 @@ G.on((n,d)=>{const g=G.g;
     else if(d.e==='chapa'&&d.live){hitstop(.1);shake=.09;kick.set(0,-.05,.2);puff(24,d.x,d.y,.12,{c:['#ffdf9a','#ffb060','#cfc8ba'],v:3.4,l:.5,s:.06,dz:2,g:8});ring(d.x,d.y,.08,'z','#ffb060',.9,.35);SFX.chapa()}
     else if(d.e==='xilo'){hitstop(.13);shake=.09;puff(34,d.x,d.y,.2,{c:['#ffe39a','#fff6da','#f2b457'],v:4,l:.8,s:.08,dz:3});ring(d.x,d.y,.05,'z','#ffd27a',1.5,.5);ring(d.x,d.y,.05,'z','#fff0c8',.8,.35);SFX.xilo()}}
   else if(n==='point'){if(!homeOpen&&!calm&&g.score[d.team]>=G.target()&&g.sets[d.team]+1<g.need){const q=g.players.filter(p=>p.team===d.team),b=g.ball||{x:0,z:L/2};cineP=q[Math.random()*2|0]||q[0];cine=1;cineT=0;cineA=clamp(.35+cineP.z/L*1.0,.35,1.35)}cheer=1.6;SFX.crowd(/2$|finale/.test(COURTS[g.courtIx].id)?1.3:.8);if(d.why==='winner'){hitstop(.09);shake=Math.max(shake,.05)}}
-  else if(n==='call'){calls=calls.filter(c=>c.p!==d.p);calls.push({p:d.p,text:d.text,small:d.small,t:0,d:.75});ring(d.p.x,.04,d.p.z,'y',d.p.team?'#6f9bd6':'#d9523c',1.1,.4);SFX.shout(d.p.team,d.small)}
+  else if(n==='call'){calls=calls.filter(c=>c.p!==d.p);calls.push({p:d.p,text:d.text,small:d.small,t:0,d:.75});ring(d.p.x,.04,d.p.z,'y',d.p.team?'#3fbf78':'#d9523c',1.1,.4);SFX.shout(d.p.team,d.small)}
   else if(n==='switch')hitstop(.04);
   else if(n==='lunge'){puff(10,d.p.x,.08,d.p.z,{c:court.userData.rain?'#9fb0c6':CHALK,v:1.4,l:.6,s:.14,grow:.2,a:.4});SFX.squeak(COURTS[g.courtIx].wet)}
   else if(n==='squeak'){puff(3,d.p.x,.05,d.p.z,{c:CHALK,v:.8,l:.45,s:.1,grow:.16,a:.3});SFX.squeak(COURTS[g.courtIx].wet)}
@@ -303,7 +303,7 @@ function frame(){
 /* ---------- test contract ---------- */
 const R2=v=>Math.round(v*100)/100;
 window.__game={
-  version:'0.8.3',three:T.REVISION,renderer,scene,
+  version:'0.9.3',three:T.REVISION,renderer,scene,
   state(){const g=G.g,b=g.ball;return{slow:!!cine,t:R2(g.t),home:homeOpen,touch:touchOn,assist:g.assist,mode:g.mode,phase:g.phase,specialty:SPECS[g.spec].id,level:LEVELS[g.level].id,user:g.user,official:g.official,target:G.target(),history:g.history.map(q=>[...q]),carrying:g.ball?.carry?.id??null,courtType:G.court().type,court:G.court().id,style:G.style().id,score:[...g.score],sets:[...g.sets],match:g.matchNo,server:g.server,turn:g.turn,rally:g.rally,longest:Math.max(g.longest,g.rally),rotations:g.rotations,switches:g.switches,streak:{...g.streak},tier:g.tier,winners:g.winners,xilos:g.xilos,faults:g.faults,lets:g.lets,watchdogs:g.watchdogs,seed:g.seed,idle:R2(g.idleTotal),controlled:g.mode==='player'?g.players[g.hero].id:null,callout:g.callout?.text??null,lastPoint:g.lastPoint??null,quality:qual,
     ball:b?{x:R2(b.x),y:R2(b.y),z:R2(b.z),vx:R2(b.vx),vy:R2(b.vy),vz:R2(b.vz),live:!!b.live,leg:b.leg,bounces:b.n,intent:b.intent}:null,
     players:g.players.map(p=>({id:p.id,team:TEAMS[p.team],role:p.role,x:R2(p.x),z:R2(p.z),goal:p.goal,swinging:!!p.swing,lunging:p.lungeT>=0,charge:p.charge})),goals:Object.fromEntries(g.players.map(p=>[p.id,p.goal]))}},

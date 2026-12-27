@@ -22,15 +22,14 @@ const COURTS=[
   {...GAUCHE,id:'gauche2',name:'MUR À GAUCHE - FINALE',pace:1.08,floorE:.77,wallE:.87},
   {...JAI,id:'jaialai',name:'CANCHA JAI ALAI',pace:1,floorE:.78,wallE:.88},
   {...JAI,id:'jaialai2',name:'JAI ALAI - FINALE',pace:1.06,floorE:.79,wallE:.89},
-  {...TRI,id:'ancien',name:'TRINQUET ANCIEN',pace:1.02,top:7.4,left:7.4,floorE:.76,wallE:.86},
-  {...TRI,id:'finale',name:'TRINQUET DE FINALE',pace:1.1,top:7.8,left:7.8,floorE:.77,wallE:.88},
+  {...TRI,id:'finale',name:'TRINQUET',pace:1.02,top:7.8,left:7.8,floorE:.77,wallE:.88},
 ];
 /* what can be played where; the first style listed is the default */
 const SPECS=[
   {id:'front',name:'FRONTON',courts:[0,1],styles:['cuero']},
   {id:'gauche',name:'MUR À GAUCHE',courts:[2,3],styles:['pala','cuero']},
   {id:'jaialai',name:'JAI ALAI',courts:[4,5],styles:['chistera']},
-  {id:'trinquet',name:'TRINQUET',courts:[6,7],styles:['mano','cuero']},
+  {id:'trinquet',name:'TRINQUET',courts:[6],styles:['mano','cuero']},
 ];
 /* opponents only: your partner always plays at the middle level.
    run: speed, react: extra reaction time (s), err: shot error, aggr: how hard it looks for the open court, window: extra timing help for you (s) */
@@ -47,7 +46,7 @@ const STYLES=[
   {id:'mano',name:'MAIN NUE',speed:21.5,reach:1.1,spin:.7,run:1.08},
   {id:'chistera',name:'CHISTERA',speed:27.5,reach:1.5,spin:1.6,run:1},
 ];
-const TEAMS=['GORRI','URDIN'],TEAMFR=['ROUGES','BLEUS'];
+const TEAMS=['GORRI','BERDE'],TEAMFR=['ROUGES','VERTS'];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
