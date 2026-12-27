@@ -6,6 +6,7 @@
 /build.mjs
 /main.js
 /sim.js
+/gfx.js
 /courts.js
 /hud.js
 /audio.js
