@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/flipstim/txapela/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### 🚀 Features
+
+* **game:** add Spanish, English and Basque with settings and about pages ([#16](https://github.com/flipstim/txapela/issues/16)) ([21a66c9](https://github.com/flipstim/txapela/commit/21a66c94b1a0be6f8ec0e94d2f050c86ce1c610c))
+* **game:** dress the teams and courts in the ikurrina colours ([#15](https://github.com/flipstim/txapela/issues/15)) ([b24b51d](https://github.com/flipstim/txapela/commit/b24b51d45b0475505b53819fd810b0207151cf71))
+* **game:** sculpt the pilotari and restyle the courts and HUD ([#13](https://github.com/flipstim/txapela/issues/13)) ([58f85ad](https://github.com/flipstim/txapela/commit/58f85ad77ed745c2e555034c42a6a884352bd723))
+
 ## [0.2.0](https://github.com/flipstim/txapela/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 
