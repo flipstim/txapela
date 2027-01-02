@@ -27,6 +27,11 @@ kbd{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 
 /* settings and about: same column as the menu, one at a time; their buttons stay in the corner */
 #nav{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}#nav button{background:#0b0c1299;min-height:44px;padding:6px 14px}#nav button[aria-pressed=true]{background:#f3e6c8;color:#14110b}
 h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:center}.logo{line-height:0}.logo svg{width:min(100%,430px);height:auto;overflow:visible;filter:drop-shadow(0 2px 0 #2a1606) drop-shadow(0 10px 28px #000c)}.logo .l{opacity:1!important;animation:none!important}.cr{text-transform:none;letter-spacing:.02em}#ver{color:#fff}
+/* training: what to do, how far along, and the verdict on the last try */
+#drill{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:1;width:min(560px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 10px;background:linear-gradient(180deg,#141720e6,#07080df2);border:1px solid #f3e6c82e;border-radius:5px;display:grid;gap:6px;text-align:center;pointer-events:none;box-shadow:0 12px 34px -14px #000}
+#drill p{margin:0}#drill button{pointer-events:auto;min-height:44px;padding:6px 14px}#drill .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#dpips{display:flex;gap:7px}#dpips b{width:12px;height:12px;border-radius:50%;background:#3a3e4c;transition:background .2s,transform .2s}#dpips b.on{background:#35c777;transform:scale(1.15)}
+#dtitle{color:#f2b457}#dtext i{letter-spacing:.03em;text-transform:none;line-height:1.3}#dmsg{min-height:22px}#dmsg i{color:#ff9a7a}#dmsg.good i{color:#7fe0a4}#drill .row{justify-content:center;gap:8px}#dend{display:grid;gap:10px;padding:4px 0}#dplay{background:linear-gradient(180deg,#d52b1e,#941613);border-color:#ff9a8a66}
+@media(max-height:560px) and (min-aspect-ratio:115/100){#drill{top:6px;width:min(430px,52vw);padding:6px 10px;gap:2px}#drill button{min-height:38px;padding:3px 10px}#dmsg{min-height:17px}#drill i{--k:1.55!important}}
 #help{position:fixed;left:14px;bottom:12px;background:#0b0c1299;color:#a89f8c;padding:4px 10px}
 .t{display:none!important}
 .touch .k{display:none!important}.touch .t{display:grid!important}
@@ -43,7 +48,9 @@ h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:cen
 #bdive:active,#bswap:active{background:#3a4258}
 .touch #help{left:auto;right:10px;bottom:auto;top:108px}
 @media(max-height:560px) and (min-aspect-ratio:115/100){.touch #help{top:auto;right:auto;left:50%;bottom:8px;transform:translateX(-50%)}#stick{width:118px;height:118px;bottom:14px}#bhit{width:104px;height:104px;bottom:18px}#bdive{right:130px;bottom:14px}#bswap{right:92px;bottom:126px}}
-@media(max-width:480px){#nav{top:10px;right:10px}}
+@media(max-width:480px){#nav{top:10px;right:10px}.go{flex-wrap:nowrap;gap:8px}.go #play,.go #resume{padding:10px 20px}.go button:not(#play):not(#resume){padding:8px 9px}.go button:not(#play):not(#resume) i{--k:1.55!important}#resume:not([hidden])~#play{padding:8px 9px}#resume:not([hidden])~#play i{--k:1.55!important}}
+.drill #bswap{display:none!important}.plonger #bdive{border-color:#f2b457;box-shadow:0 0 0 5px #f2b45755!important}
+@media(max-aspect-ratio:115/100){.touch.drill #help{top:auto;right:auto;left:14px;bottom:172px}}
 .touch .go{position:sticky;bottom:0;z-index:1;padding:8px 0 12px;background:linear-gradient(90deg,#07080d 55%,#07080d00);order:9}
 @media(max-aspect-ratio:115/100){.touch .go{background:#090b12}}
 @media(max-aspect-ratio:115/100){#home{align-items:flex-end;background:linear-gradient(0deg,#090b12f7 0,#090b12ee 60%,#090b1200 88%)}.in{width:100%;margin:auto 0 0;gap:18px;padding:20px}#menu{padding-top:68px;gap:14px}}
@@ -113,7 +120,7 @@ h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:cen
 <div class="row sm" id="fmt"><button data-a="Officielle : deux manches de 15 et une belle de 10" aria-label="Officielle : deux manches de 15 et une belle de 10"><i data-t="15 - 15 - 10"></i></button><button data-a="Courte : manches de 3 points" aria-label="Courte : manches de 3 points"><i data-t="Courte"></i></button></div></div></div>
 <div class="pick"><p class="lab"><i data-t="Adversaires"></i></p>
 <div class="row sm" id="level"><button><i data-t="Débutant"></i></button><button><i data-t="Confirmé"></i></button><button><i data-t="Champion"></i></button></div></div>
-<div class="row go"><button id="resume" hidden><i data-t="Reprendre" data-k="3"></i></button><button id="play"><i data-t="Jouer" data-k="3"></i></button><button id="watch"><i data-t="Regarder"></i></button></div>
+<div class="row go"><button id="resume" hidden><i data-t="Reprendre" data-k="3"></i></button><button id="play"><i data-t="Jouer" data-k="3"></i></button><button id="train"><i data-t="S'entraîner"></i></button><button id="watch"><i data-t="Regarder"></i></button></div>
 <dl class="k">
 <dt><kbd><i data-t="←"></i></kbd><kbd><i data-t="↑"></i></kbd><kbd><i data-t="↓"></i></kbd><kbd><i data-t="→"></i></kbd></dt><dd><i data-t="Bouger et viser"></i></dd>
 <dt><kbd><i data-t="Espace"></i></kbd></dt><dd><i data-t="Maintenir puis"></i> <i data-t="relâcher :"></i> <i data-t="frapper"></i></dd>
@@ -127,6 +134,10 @@ h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:cen
 </div></main>
 <div id="pad" hidden><div id="stick" data-a="Stick : bouger et viser" aria-label="Stick : bouger et viser"><div id="knob"></div></div>
 <button id="bswap" data-a="Changer d'équipier" aria-label="Changer d'équipier"><i data-t="Équipier" data-k="1"></i></button><button id="bdive" data-a="Plonger" aria-label="Plonger"><i data-t="Plonger" data-k="1"></i></button><button id="bhit" data-a="Frapper : maintenir puis relâcher" aria-label="Frapper : maintenir puis relâcher"><i data-t="Frapper"></i></button></div>
+<section id="drill" hidden aria-label="Entraînement" data-a="Entraînement">
+<div class="top"><i id="dtitle" data-k="2"></i><div id="dpips" aria-hidden="true"></div><button id="dskip"><i data-t="Passer" data-k="1.7"></i></button></div>
+<p id="dtext"><i data-k="2"></i></p><p id="dmsg" role="status"><i data-k="2.1"></i></p>
+<div id="dend" hidden><p><i data-t="Tu es prêt pour ta première partie !"></i></p><div class="row"><button id="dplay"><i data-t="Jouer" data-k="2.6"></i></button><button id="dagain"><i data-t="Recommencer"></i></button><button id="dquit"><i data-t="Accueil"></i></button></div></div></section>
 <button id="help" hidden data-a="Aide et pause" aria-label="Aide et pause"><i data-t="Aide"></i></button>
 <script>
 /*I18N*/

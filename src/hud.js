@@ -15,18 +15,19 @@ let hintT=0;const gauge={v:0,t:0};
 /* style score: what is banked, what the rally is worth so far, and the way to the next multiplier */
 const TIER=['#f3e6c8','#7fe0a4','#f2b457','#ff9a3d','#ff6a4a'];
 function drawFlow(g,F,m,small,proj){
-  if(g.mode==='player'){const y=m+(small?64:44),col=TIER[F.mult-1],n=STEPS[F.mult],a=STEPS[F.mult-1],W1=small?58:66,up=Math.max(0,1-F.upT/.35);
+  if(g.mode==='player'&&!g.drill){const y=m+(small?64:44),col=TIER[F.mult-1],n=STEPS[F.mult],a=STEPS[F.mult-1],W1=small?58:66,up=Math.max(0,1-F.upT/.35);
     if(!(small&&hintT>0)&&(F.total||F.pot||F.combo||F.lostT<1)){plate(m,y,W1,F.pot||F.lostT<.9?31:20,.62);px('TXALO',m+4,y+4,DIM,.8);px(Math.round(F.shown),m+W1-4,y+4,F.bankT<.6?GOLD:CREAM,1,2);
       hx.save();hx.translate(m+4,y+17);hx.scale(1+up*.5,1+up*.5);px('X'+F.mult,0,-3.5,col,1);hx.restore();const X=m+18,L_=W1-22;hx.fillStyle='#343743';hx.fillRect(X,y+15.4,L_,1.8);hx.fillStyle=col;hx.fillRect(X,y+15.4,L_*(n?clamp((F.combo-a)/(n-a),0,1):1),1.8);
       if(F.pot)px('+'+F.pot,m+W1-4,y+21,col,1,2);else if(F.lostT<.9&&F.lost){hx.globalAlpha=1-F.lostT/.9;px('-'+F.lost,m+W1-4,y+21+F.lostT*5,RED,1,2);hx.globalAlpha=1}}}
   /* said above the pilotari who did it: the shot on one line, a new multiplier on the line above */
   const touch=document.body.classList.contains('touch');
-  for(const q of F.pops){const s=proj(q.x,2.28,q.z),u=q.t/q.d,e=1-(1-Math.min(1,u*3.2))**3,k=q.k*(q.t<.09?.4+q.t/.09*.85:1.25-.25*Math.min(1,(q.t-.09)/.12)),t=(q.text?TX.t(q.text):'')+(q.text&&q.num?' ':'')+q.num,hw=t.length*3.1*k+4,y0=s.y-(touch?36:25)-q.slot*13-7*e;                  // no room above: said under the feet
+  if(!g.drill)for(const q of F.pops){const s=proj(q.x,2.28,q.z),u=q.t/q.d,e=1-(1-Math.min(1,u*3.2))**3,k=q.k*(q.t<.09?.4+q.t/.09*.85:1.25-.25*Math.min(1,(q.t-.09)/.12)),t=(q.text?TX.t(q.text):'')+(q.text&&q.num?' ':'')+q.num,hw=t.length*3.1*k+4,y0=s.y-(touch?36:25)-q.slot*13-7*e;                  // no room above: said under the feet
     hx.save();hx.globalAlpha=Math.min(1,(1-u)*3.2);hx.translate(clamp(s.x+q.vx*e,hw,hudW-hw),clamp(y0<m+(small?95:44)?proj(q.x,0,q.z).y+16+q.slot*13+5*e:y0,m+38,hudH-8));hx.rotate(q.r);hx.scale(k,k);px(t,0,-3.5,q.col,1,1);hx.restore()}
 }
 function drawHud(g,G,proj,calls,sound,pad,markT=9,F=null){
   const w=hudW,h=hudH,m=Math.max(5,pad);hx.clearRect(0,0,w,h);const small=w<330;
-  if(g.phase!=='result'){
+  const dr=g.drill;
+  if(g.phase!=='result'&&!dr){
     // score plate
     plate(m,m,small?96:104,27);[[RED,'ROUGES'],[GREEN,'VERTS']].forEach(([c,n],i)=>{const y=m+4+i*11;hx.fillStyle=c;hx.fillRect(m+3,y,4,7);px(n,m+11,y,g.server===i?CREAM:DIM);for(let k=0;k<g.need;k++){hx.fillStyle=k<g.sets[i]?GOLD:'#4a4d5a';hx.beginPath();hx.arc(m+57+k*7,y+3.5,1.9,0,7);hx.fill()}px(g.score[i],m+(small?93:98),y,c,1,2)});
     if(g.streak.n>1&&g.phase!=='title')px('SÉRIE X'+g.streak.n,m+3,m+32,g.streak.team?GREEN:RED);
@@ -36,7 +37,7 @@ function drawHud(g,G,proj,calls,sound,pad,markT=9,F=null){
     hx.fillStyle=g.mode==='player'?GOLD:p.team?GREEN:RED;hx.fillRect(X-wd+4,m+14,rw,10);px(role,X-wd+4+rw/2,m+16,INK,1,1,false,rw-3);px(er,X-4,m+15,g.rally>9?GOLD:DIM,1,2);
     if(g.mode==='player')px(G.style().name,X-4,m+32,DIM,1,2);
   }
-  if(hintT>0&&g.mode==='player'&&g.phase!=='result'&&!(!small&&document.body.classList.contains('touch')&&g.callout)){const L0=document.body.classList.contains('touch')?['MAINTIENS FRAPPER,','RELÂCHE SUR LA PELOTE']:['ESPACE : FRAPPER   MAJ : PLONGER','TAB : AUTRE JOUEUR   H : AIDE'].map(TX.t);const wd=Math.max(...L0.map(t=>t.length))*6+8,y=document.body.classList.contains('touch')?(small?m+72:m):h-m-(small?52:30);plate(Math.round(w/2-wd/2),y,wd,27,.8);L0.forEach((t,i)=>px(t,w/2,y+4+i*12,i?DIM:CREAM,1,1))}
+  if(hintT>0&&!dr&&g.mode==='player'&&g.phase!=='result'&&!(!small&&document.body.classList.contains('touch')&&g.callout)){const L0=document.body.classList.contains('touch')?['MAINTIENS FRAPPER,','RELÂCHE SUR LA PELOTE']:['ESPACE : FRAPPER   MAJ : PLONGER','TAB : AUTRE JOUEUR   H : AIDE'].map(TX.t);const wd=Math.max(...L0.map(t=>t.length))*6+8,y=document.body.classList.contains('touch')?(small?m+72:m):h-m-(small?52:30);plate(Math.round(w/2-wd/2),y,wd,27,.8);L0.forEach((t,i)=>px(t,w/2,y+4+i*12,i?DIM:CREAM,1,1))}
   /* arrow above the pilotari under control; at the edge of the screen it points to him when he is out of view */
   const hero=g.mode==='player'&&g.phase!=='result'?g.players[g.hero]:null,touch=document.body.classList.contains('touch');let top=0;
   if(hero){const q=proj(hero.x,2.28,hero.z),pop=Math.max(0,1-markT/.45),k=(touch?1.25:1)*(1+pop*.9),x=clamp(q.x,m+9,w-m-9),y=clamp(q.y-3-Math.abs(Math.sin(g.t*4.2))*1.6,m+44,h-m-12),out=Math.hypot(x-q.x,y-q.y)>14,a=out?Math.atan2(q.y-y,q.x-x)-Math.PI/2:0;
@@ -45,8 +46,10 @@ function drawHud(g,G,proj,calls,sound,pad,markT=9,F=null){
   for(const c of calls){const q=proj(c.p.x,2.25,c.p.z);if(c.p===hero)q.y-=top;const a=c.t/c.d;hx.globalAlpha=Math.min(1,(1-a)*5);const k=c.small?1:1,tw=c.text.length*6*k+5,y=q.y-9-Math.min(1,c.t*9)*3;plate(Math.round(q.x-tw/2),Math.round(y-3),tw,13,.8);px(c.text,q.x+.5,y,c.p.team?GREEN:RED,k,1,false);hx.globalAlpha=1}
   const c=g.callout;
   if(c&&g.phase!=='result'){const a=g.t-c.t,k=2,col=c.team===0?RED:c.team===1?GREEN:GOLD;const kk=Math.min(k,Math.floor((w-10)/(TX.t(c.text).length*6)))||1,y=small?m+46:m+6;hx.globalAlpha=Math.min(1,a*9);px(c.text,w/2,y+3*(1-Math.min(1,a*5)),col,kk,1);if(c.sub)px(c.sub,w/2,y+kk*7+6,CREAM,1,1);hx.globalAlpha=1}
-  if(g.official&&g.phase!=='result'&&g.streak.n<2)px('EN '+G.target(),m+3,m+32,DIM);
+  if(g.official&&!dr&&g.phase!=='result'&&g.streak.n<2)px('EN '+G.target(),m+3,m+32,DIM);
   /* charge gauge above the controlled pilotari: ten steps, the mark at 6 is where a shot becomes a strong one */
+  /* training: the word to follow right now, above the gauge */
+  if(dr?.cue&&hero){const q=proj(hero.x,2.28,hero.z),t=TX.t(dr.cue),go=dr.cue!=='MAINTIENS',k=go?1.7:1.3,wd=t.length*6*k+12,X=clamp(q.x,wd/2+3,w-wd/2-3),Y=Math.max(m,q.y-top-15-k*9);plate(X-wd/2,Y-3,wd,k*7+7,.92);hx.fillStyle=go?GREEN:GOLD;hx.fillRect(X-wd/2,Y-3,2.5,k*7+7);hx.fillRect(X+wd/2-2.5,Y-3,2.5,k*7+7);px(t,X,Y,go?GREEN:GOLD,k,1)}
   if(g.mode==='player'&&g.phase==='rally'){const p=g.players[g.hero],on=p.charge>=0,sw=p.swing&&(p.swing.human||p.swing.carry?.human);
     if(on)gauge.v=p.charge,gauge.t=.45;else if(sw)gauge.v=p.power||0;
     if(on||(gauge.t>0&&sw&&!F?.pops.length)){const q=proj(p.x,2.28,p.z);q.y-=top+3;const n=10,W1=n*5+3,X=clamp(Math.round(q.x-W1/2),2,w-W1-2),Y=Math.max(2,Math.round(q.y)-10),full=gauge.v>=1;
