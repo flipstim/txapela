@@ -12,7 +12,19 @@ const plate=(x,y,w,h,a=.72)=>{const g=hx.createLinearGradient(x,y,x,y+h);g.addCo
 /* page labels: <i data-t="TEXTE" data-k="2"> */
 function pxDom(el){el.textContent=TX.t(el.dataset.t);el.style.setProperty('--k',el.dataset.k||2)}
 let hintT=0;const gauge={v:0,t:0};
-function drawHud(g,G,proj,calls,sound,pad,markT=9){
+/* style score: what is banked, what the rally is worth so far, and the way to the next multiplier */
+const TIER=['#f3e6c8','#7fe0a4','#f2b457','#ff9a3d','#ff6a4a'];
+function drawFlow(g,F,m,small,proj){
+  if(g.mode==='player'){const y=m+(small?64:44),col=TIER[F.mult-1],n=STEPS[F.mult],a=STEPS[F.mult-1],W1=small?58:66,up=Math.max(0,1-F.upT/.35);
+    if(!(small&&hintT>0)&&(F.total||F.pot||F.combo||F.lostT<1)){plate(m,y,W1,F.pot||F.lostT<.9?31:20,.62);px('TXALO',m+4,y+4,DIM,.8);px(Math.round(F.shown),m+W1-4,y+4,F.bankT<.6?GOLD:CREAM,1,2);
+      hx.save();hx.translate(m+4,y+17);hx.scale(1+up*.5,1+up*.5);px('X'+F.mult,0,-3.5,col,1);hx.restore();const X=m+18,L_=W1-22;hx.fillStyle='#343743';hx.fillRect(X,y+15.4,L_,1.8);hx.fillStyle=col;hx.fillRect(X,y+15.4,L_*(n?clamp((F.combo-a)/(n-a),0,1):1),1.8);
+      if(F.pot)px('+'+F.pot,m+W1-4,y+21,col,1,2);else if(F.lostT<.9&&F.lost){hx.globalAlpha=1-F.lostT/.9;px('-'+F.lost,m+W1-4,y+21+F.lostT*5,RED,1,2);hx.globalAlpha=1}}}
+  /* said above the pilotari who did it: the shot on one line, a new multiplier on the line above */
+  const touch=document.body.classList.contains('touch');
+  for(const q of F.pops){const s=proj(q.x,2.28,q.z),u=q.t/q.d,e=1-(1-Math.min(1,u*3.2))**3,k=q.k*(q.t<.09?.4+q.t/.09*.85:1.25-.25*Math.min(1,(q.t-.09)/.12)),t=(q.text?TX.t(q.text):'')+(q.text&&q.num?' ':'')+q.num,hw=t.length*3.1*k+4,y0=s.y-(touch?36:25)-q.slot*13-7*e;                  // no room above: said under the feet
+    hx.save();hx.globalAlpha=Math.min(1,(1-u)*3.2);hx.translate(clamp(s.x+q.vx*e,hw,hudW-hw),clamp(y0<m+(small?95:44)?proj(q.x,0,q.z).y+16+q.slot*13+5*e:y0,m+38,hudH-8));hx.rotate(q.r);hx.scale(k,k);px(t,0,-3.5,q.col,1,1);hx.restore()}
+}
+function drawHud(g,G,proj,calls,sound,pad,markT=9,F=null){
   const w=hudW,h=hudH,m=Math.max(5,pad);hx.clearRect(0,0,w,h);const small=w<330;
   if(g.phase!=='result'){
     // score plate
@@ -37,13 +49,14 @@ function drawHud(g,G,proj,calls,sound,pad,markT=9){
   /* charge gauge above the controlled pilotari: ten steps, the mark at 6 is where a shot becomes a strong one */
   if(g.mode==='player'&&g.phase==='rally'){const p=g.players[g.hero],on=p.charge>=0,sw=p.swing&&(p.swing.human||p.swing.carry?.human);
     if(on)gauge.v=p.charge,gauge.t=.45;else if(sw)gauge.v=p.power||0;
-    if(on||(gauge.t>0&&sw)){const q=proj(p.x,2.28,p.z);q.y-=top+3;const n=10,W1=n*5+3,X=clamp(Math.round(q.x-W1/2),2,w-W1-2),Y=Math.max(2,Math.round(q.y)-10),full=gauge.v>=1;
+    if(on||(gauge.t>0&&sw&&!F?.pops.length)){const q=proj(p.x,2.28,p.z);q.y-=top+3;const n=10,W1=n*5+3,X=clamp(Math.round(q.x-W1/2),2,w-W1-2),Y=Math.max(2,Math.round(q.y)-10),full=gauge.v>=1;
       plate(X,Y,W1,11,.88);if(full&&(g.t*12|0)%2){hx.fillStyle=CREAM;hx.fillRect(X+1,Y,W1-2,1);hx.fillRect(X+1,Y+10,W1-2,1)}
       for(let i=0;i<n;i++){const lit=gauge.v*n>i+.05;hx.fillStyle=lit?(i<6?CREAM:i<9?GREEN:RED):'#343743';hx.fillRect(X+2+i*5,Y+2.5,4.4,6)}hx.fillStyle=GOLD;hx.fillRect(X+1+30,Y-2,1,3);hx.fillRect(X+1+30,Y+10,1,3)}}
   if(g.phase==='result'&&g.card&&g.phaseT<CEREMONY){const c=g.card.winner?GREEN:RED,t='TXAPELDUNAK';if(g.phaseT>1.9){const k=Math.max(1,Math.min(g.phaseT<2?5:4,Math.floor((w-12)/(t.length*6))));const y=Math.round(h*(w>h?.095:.05))+4;px(t,w/2,y,GOLD,k,1);px(TEAMFR[g.card.winner],w/2,y+k*7+8,c,2,1)}}
-  else if(g.phase==='result'&&g.card){const r=g.card,W0=Math.min(w-10,210),H0=r.level?137:126,side=w>h*1.15&&w>330,x=side?Math.round(w*.05):Math.round((w-W0)/2),y=side?Math.round((h-H0)/2):h-H0-m-(document.body.classList.contains('touch')?62:26),cx=x+W0/2;plate(x,y,W0,H0,.9);const col=r.winner?GREEN:RED;hx.fillStyle=col;hx.fillRect(x+1,y,W0-2,2);
+  else if(g.phase==='result'&&g.card){const r=g.card,W0=Math.min(w-10,210),H0=(r.level?137:126)+(F?.total?11:0),side=w>h*1.15&&w>330,x=side?Math.round(w*.05):Math.round((w-W0)/2),y=side?Math.round((h-H0)/2):h-H0-m-(document.body.classList.contains('touch')?62:26),cx=x+W0/2;plate(x,y,W0,H0,.9);const col=r.winner?GREEN:RED;hx.fillStyle=col;hx.fillRect(x+1,y,W0-2,2);
     px(TEAMFR[r.winner]+' GAGNENT',cx,y+9,col,W0>200?2:1,1,true,W0-12);px(r.sets[0]+' - '+r.sets[1],cx,y+30,CREAM,2,1);px(r.scores.join('   '),cx,y+49,GOLD,1,1);
-    [['ÉCHANGE LE PLUS LONG',r.longest],['ROTATIONS / SWITCHS',r.rotations+' / '+r.switches],['XILO / GAGNANTS',r.xilos+' / '+r.winners],['JEU',(W0>200?TX.t(r.spec)+' / ':'')+TX.t(r.style)],...(r.level?[['ADVERSAIRES',r.level]]:[])].forEach(([a,b],i)=>{px(a,x+8,y+63+i*11,DIM);px(b,x+W0-8,y+63+i*11,CREAM,1,2,true,W0*.5)});
+    [['ÉCHANGE LE PLUS LONG',r.longest],['ROTATIONS / SWITCHS',r.rotations+' / '+r.switches],['XILO / GAGNANTS',r.xilos+' / '+r.winners],['JEU',(W0>200?TX.t(r.spec)+' / ':'')+TX.t(r.style)],...(r.level?[['ADVERSAIRES',r.level]]:[]),...(F?.total?[[F.record?'TXALO - RECORD':'TXALO',F.total]]:[])].forEach(([a,b],i)=>{px(a,x+8,y+63+i*11,DIM);px(b,x+W0-8,y+63+i*11,CREAM,1,2,true,W0*.5)});
     const nx=COURTS[g.lock?G.sister():SPECS[DEMO[(DEMO.indexOf(g.spec)+1)%DEMO.length]].courts[0]].name;px(g.mode==='player'?(document.body.classList.contains('touch')?'FRAPPER':'ESPACE')+' : PARTIE SUIVANTE':'SUITE : '+nx,cx,y+H0-12,GOLD,1,1,true,W0-8)}
+  if(F&&g.phase!=='result')drawFlow(g,F,m,small,proj);
   if(!sound&&!small&&!document.body.classList.contains('touch'))px('CLIC = SON',w-m,h-m-8,DIM,1,2);
 }

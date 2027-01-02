@@ -6,6 +6,8 @@
 /build.mjs
 /main.js
 /sim.js
+/flow.js
+/feel.js
 /i18n.js
 /gfx.js
 /courts.js
