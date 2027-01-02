@@ -272,6 +272,23 @@ FLOW.on((n,d)=>{const g=G.g,m=FLOW.mult;
   else if(n==='bank'){SFX.reward(Math.min(5,1+d.mult),true)}});
 let needCourt=false;
 
+/* ---------- guided training: panel, target on the ground, keys in the words of the device in hand ---------- */
+const DRILL=createDrill(G),zoneM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{s:{value:new T.Vector2(1,1)},r:{value:0},t:{value:0},a:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec2 s;uniform float r,t,a;varying vec2 v;void main(){vec2 q=v*s;float d=r>.5?s.x-length(q):min(s.x-abs(q.x),s.y-abs(q.y));if(d<0.)discard;float e=1.-smoothstep(.07,.11,d),w=.5+.5*sin(t*4.);gl_FragColor=vec4(vec3(.16,.95,.45)*(1.+e*.6),a*max(e*.95,.13+.09*w+.12*exp(-d*2.5)));}'}),zoneQ=new T.Mesh(new T.PlaneGeometry(2,2),zoneM);zoneQ.rotation.x=-Math.PI/2;zoneQ.position.y=.035;zoneQ.renderOrder=2;zoneQ.visible=false;scene.add(zoneQ);
+function drawZone(dt,t){const z=G.g.drill?DRILL.zone:null,u=zoneM.uniforms;u.a.value=lerp(u.a.value,z?1:0,1-Math.exp(-dt*9));if(z){zoneQ.position.x=z.x;zoneQ.position.z=z.z;zoneQ.scale.set(z.w,z.h,1);u.s.value.set(z.w,z.h);u.r.value=z.round?1:0}u.t.value=t;zoneQ.visible=u.a.value>.02&&!homeOpen}
+const dtext=()=>{const k=touchOn?1:0;switch(DRILL.cur().id){case'bouger':return['REJOINS LES CERCLES AVEC LES FLÈCHES.','REJOINS LES CERCLES AVEC LE STICK.'][k];case'frapper':return['MAINTIENS ESPACE, RELÂCHE QUAND LA PELOTE ARRIVE SUR TOI.','MAINTIENS FRAPPER, RELÂCHE QUAND LA PELOTE ARRIVE SUR TOI.'][k];case'viser':return'POINTE VERS LA ZONE VERTE AU MOMENT DE RELÂCHER.';
+  case'doser':return DRILL.zone&&!DRILL.zone.soft?'COUP FORT : RELÂCHE APRÈS LE TRAIT DORÉ DE LA JAUGE.':'COUP DOUX : RELÂCHE AVANT LE TRAIT DORÉ DE LA JAUGE.';case'plonger':return['TROP LOIN ? MAJ POUR PLONGER, ET FRAPPE EN MÊME TEMPS.','TROP LOIN ? TOUCHE PLONGER, ET FRAPPE EN MÊME TEMPS.'][k];default:return'APPUIE TÔT, ATTENDS QUE LA JAUGE SOIT PLEINE, PUIS RELÂCHE.'}};
+/* sentence case on screen; the dictionary is in capitals like the rest of the game */
+const low=t=>{const s=TX.t(t).toLowerCase();return s.replace(/(^[¡¿]?|[.?!:]\s+[¡¿]?)(\p{L})/gu,(m,a,b)=>a+(a.startsWith(':')?b:b.toUpperCase()))};
+let drillKey='';
+function drillPanel(){const on=!!G.g.drill&&!homeOpen,el=$('drill');if(el.hidden===on){el.hidden=!on;document.body.classList.toggle('drill',on);if(!on)document.body.classList.remove('plonger')}if(!on)return;const d=DRILL,end=d.state==='end',msg=d.msgT<2.4?d.msg:'',key=[d.ix,d.done,d.state==='end',msg,dtext(),TX.lang].join();if(key===drillKey)return;drillKey=key;document.body.classList.toggle('plonger',!end&&d.cur().id==='plonger');
+  const T_=(e,t,k)=>{e.textContent=t;e.style.setProperty('--k',k)};T_($('dtitle'),(end?'':(d.ix+1)+'/'+DRILLS.length+'  ')+TX.t(end?'ENTRAÎNEMENT TERMINÉ':d.cur().title),2);T_($('dtext').firstElementChild,end?'':low(dtext()),2);T_($('dmsg').firstElementChild,end?'':TX.t(msg),2.1);$('dmsg').className=d.good?'good':'';
+  $('dpips').innerHTML=end?'':Array.from({length:d.cur().need},(_,i)=>`<b${i<d.done?' class="on"':''}></b>`).join('');$('dskip').hidden=$('dtext').hidden=$('dmsg').hidden=end;$('dend').hidden=!end;if(end)$('dplay').focus({preventScroll:true})}
+function train(){const g=G.g;sound();G.reseed(Date.now()%2147483647);stop=0;calls=[];held=false;g.freshPending=false;G.choose(specSel,styleSel[specSel],{user:true,level:0,need:2});g.callout=null;DRILL.start(0,touchOn);drillKey='';closeHome();armed=true;hintT=0}
+function quitDrill(){const g=G.g;g.assist=DRILL.base;g.mode='attract';G.input.mx=G.input.mz=0;G.choose(specSel,styleSel[specSel]);openHome()}
+DRILL.on_((n,e)=>{const p=G.g.players[0];if(n==='good'){SFX.reward(Math.min(6,e.done),false);ring(p.x,.05,p.z,'y','#35c777',1.3,.45);spray(10,p.x,1.2,p.z,0,1,0,8,{c:GOLDS,l:.7,s:.05,g:5,hot:1.4})}else if(n==='pass'){SFX.reward(4,true);SFX.crowd(.7);cheer=Math.max(cheer,1)}else if(n==='bad')SFX.lost();else if(n==='end'){if(load('drill')!=='1')pickLevel(0);save('drill',1);                // a first match is played against beginners
+    cheer=3;SFX.crowd(1.2);SFX.txalaparta()}});
+
 /* ---------- home screen: name, keys, style; the demo keeps playing behind ---------- */
 const $=i=>document.getElementById(i),home=$('home'),helpB=$('help');let homeOpen=true,homeK=1,held=false,specSel=0,official=true,level=1;const styleSel=SPECS.map(s=>s.styles[0]);
 TX.apply();
@@ -296,7 +313,7 @@ function closeHome(){if(page)showPage(null);homeOpen=false;if(held&&G.g.mode!=='
 function sound(){if(!SFX.on){SFX.start();setTimeout(()=>SFX.room(G.court().hall?'trinquet':'fronton',G.court().wet),60)}}
 function play(){const g=G.g;sound();G.reseed(Date.now()%2147483647);g.tier=0;g.freshPending=false;stop=0;calls=[];held=false;G.choose(specSel,styleSel[specSel],{user:true,official,level,need:2});closeHome();if(g.mode!=='player')G.takeOver();g.idle=g.idleTotal=-5;hintT=8;armed=true}
 addEventListener('wheel',e=>{if(homeOpen)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),1,4)},{passive:false});addEventListener('keydown',e=>{if(homeOpen||e.ctrlKey||e.metaKey)return;if(e.key==='+'||e.key==='=')zoom=Math.min(4,zoom*1.25);else if(e.key==='-')zoom=Math.max(1,zoom/1.25)});
-addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchMode()},true);$('play').onclick=play;$('watch').onclick=()=>{sound();closeHome()};$('resume').onclick=closeHome;helpB.onclick=openHome;for(const[id,f]of[['level',pickLevel],['fmt',pickFmt],['styles',pickStyle],['specs',pickSpec]])$(id).onclick=e=>{const b=e.target.closest('button');if(b)f([...$(id).children].indexOf(b))};
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchMode()},true);$('play').onclick=play;$('watch').onclick=()=>{sound();closeHome()};$('resume').onclick=closeHome;$('train').onclick=train;$('dskip').onclick=()=>{DRILL.skip();canvas.focus({preventScroll:true})};$('dplay').onclick=play;$('dagain').onclick=()=>{DRILL.start(0,DRILL.base);canvas.focus({preventScroll:true})};$('dquit').onclick=quitDrill;helpB.onclick=openHome;for(const[id,f]of[['level',pickLevel],['fmt',pickFmt],['styles',pickStyle],['specs',pickSpec]])$(id).onclick=e=>{const b=e.target.closest('button');if(b)f([...$(id).children].indexOf(b))};
 pickSpec(0,false);pickFmt(0);pickLevel(1);if(self===top)$('play').focus({preventScroll:true}); // browsers refuse unasked focus inside a frame
 
 /* ---------- input: first press only hands over control ---------- */
@@ -314,11 +331,13 @@ function readMove(){if((stick.on||G.g.players[G.g.hero].charge>=0)&&G.g.mode==='
   if(gp){const dz=v=>Math.abs(v)>.25?v:0;const ax=dz(gp.axes[0]||0)+(gp.buttons[15]?.pressed?1:0)-(gp.buttons[14]?.pressed?1:0),ay=-dz(gp.axes[1]||0)+(gp.buttons[12]?.pressed?1:0)-(gp.buttons[13]?.pressed?1:0);const now={a:gp.buttons[0]?.pressed,b:gp.buttons[1]?.pressed||gp.buttons[5]?.pressed,y:gp.buttons[2]?.pressed||gp.buttons[3]?.pressed};
     if(ax||ay||now.a||now.b||now.y){if(G.g.mode!=='player'){G.takeOver();armed=!(now.a||now.b||now.y)}}
     if(!now.a&&!now.b&&!now.y&&!armed&&!Object.values(keys).some(Boolean))armed=true;
+    if(armed&&G.g.drill&&DRILL.state==='end'&&now.a&&!padPrev.a){padPrev=now;play();return}
     if(armed&&G.g.mode==='player'){if(now.a&&!padPrev.a)G.press();if(!now.a&&padPrev.a)G.release();if(now.b&&!padPrev.b)G.lunge();if(now.y&&!padPrev.y)G.swap()}padPrev=now;x+=ax;y+=ay}
   const l=hyp(x,y);if(l>1){x/=l;y/=l}if(l>.1&&G.g.mode==='player')G.touch();if(Object.keys(USE).some(k=>keys[k])&&G.g.mode==='player')G.touch();
   if(G.g.mode==='player'&&!script){const[a,b]=toCourt(x,y);G.input.mx=a;G.input.mz=b}}
 let script=null;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(homeOpen){if(page){if(e.code==='Escape'&&!e.repeat)showPage(null);return}if(/^Digit[1-4]$/.test(e.code))pickSpec(+e.code[5]-1);else if((e.code==='Escape'||e.code==='KeyH')&&!e.repeat)closeHome();else if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&!e.target.closest?.('button')){e.preventDefault();held?closeHome():play()}return}
+  if(G.g.drill&&DRILL.state==='end'){if(e.code==='Escape')quitDrill();return}                 // the buttons of the last panel keep their keys
   if((e.code==='KeyH'||e.code==='Escape')&&!e.repeat){openHome();return}
   const first=G.g.mode!=='player';if(USE[e.code])e.preventDefault();if(e.repeat)return;
   if(!USE[e.code]&&!first)return;keys[e.code]=true;
@@ -333,7 +352,7 @@ const pup=e=>{if(e.pointerId===stick.sw){stick.sw=-1;G.release()}};
 canvas.addEventListener('pointerup',pup);canvas.addEventListener('pointercancel',pup);addEventListener('contextmenu',e=>e.preventDefault());
 /* touch: on-screen stick and buttons. The stick also catches any drag that starts on the left half of the court */
 const pad=$('pad'),base=$('stick'),knob=$('knob'),hit=$('bhit');let touchOn=false;
-function touchMode(){if(touchOn)return;touchOn=true;document.body.classList.add('touch');G.g.assist=true;resize()}
+function touchMode(){if(touchOn)return;touchOn=true;document.body.classList.add('touch');G.g.assist=true;DRILL.base=true;resize()}
 const mine=()=>{if(G.g.mode!=='player'){G.takeOver();hintT=6;return true}return false};
 function stickDown(e){e.preventDefault();mine();if(stick.on||e.clientX>innerWidth*.56)return;const q=base.getBoundingClientRect(),onPad=e.currentTarget===base;
   Object.assign(stick,{on:true,id:e.pointerId,x0:onPad?q.left+q.width/2:e.clientX,y0:onPad?q.top+q.height/2:e.clientY,x:0,y:0});try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}stickMove(e)}
@@ -364,7 +383,7 @@ function render(dt,al,gd=dt){                                              // dt
   /* motion trail: a ribbon facing the camera */
   for(let i=0;i<TR;i++){const N=Math.max(1,Math.min(n,hist.length)),k=Math.min(i,N-1),h=hist[k]||ball.position,q=hist[Math.min(k+1,N-1)]||h,o=k&&k===N-1?hist[k-1]:h;v1.set(o.x-q.x,o.y-q.y,o.z-q.z);v2.set(h.x,h.y,h.z).sub(camera.position);v3.crossVectors(v1,v2);if(v3.lengthSq()<1e-8)v3.set(0,1e-4,0);v3.normalize().multiplyScalar((.1+.03*heat)*(1-.75*k/N));
     trP.set([h.x+v3.x,h.y+v3.y,h.z+v3.z,h.x-v3.x,h.y-v3.y,h.z-v3.z],i*6);trE.set([k/N,1,k/N,-1],i*4)}trG.attributes.position.needsUpdate=trG.attributes.e.needsUpdate=true;
-  moveMark(dt);
+  moveMark(dt);drawZone(dt,t);
   for(const r of rings)if(r.m.visible){r.t+=dt;const k=r.t/r.d;if(k>=1){r.m.visible=false;continue}r.m.scale.setScalar(r.s*(.25+.75*Math.sqrt(k)));r.m.material.opacity=(1-k)*.4}
   if(g.phase==='result'&&g.phaseT>2&&g.phaseT<CEREMONY+1.5&&Math.random()<dt*34)puff(3,rr(-3.5,3.5),rr(4,5.2),L*.42+rr(-3,3),{c:['#c22f22','#f3ead4','#2f8a53','#e8b04a'],v:.5,l:3.2,s:.085,g:1.1,a:.95});   // paper confetti
   stepParts(gd<dt?gd+(dt-gd)*.15:dt,t);gauge.t-=dt;for(const q of FLOW.pops)q.t+=dt;while(FLOW.pops[0]&&FLOW.pops[0].t>FLOW.pops[0].d)FLOW.pops.shift();if(cheer>0){crowd(t);cheer-=dt;if(cheer<=0){cheer=0;crowd(t,true)}}
@@ -380,7 +399,7 @@ function render(dt,al,gd=dt){                                              // dt
     camera.getWorldDirection(v2);vcam.position.set(camera.position.x,-camera.position.y,camera.position.z);vcam.up.set(0,1,0);v1.copy(vcam.position).add(v3.set(v2.x,-v2.y,v2.z));vcam.lookAt(v1);vcam.projectionMatrix.copy(camera.projectionMatrix);vcam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);vcam.updateMatrixWorld();MIRROR.mR.value.multiplyMatrices(vcam.projectionMatrix,vcam.matrixWorldInverse);
     renderer.setRenderTarget(film.mirror);renderer.render(scene,vcam);renderer.shadowMap.autoUpdate=false}
   renderer.setRenderTarget(film.main);renderer.render(scene,camera);renderer.shadowMap.autoUpdate=true;film.draw(camera,t);
-  hudC.style.opacity=1-cineK*.85;if(homeOpen)hx.clearRect(0,0,hudW,hudH);else drawHud(g,G,proj,calls,SFX.on,8/hs+2,markT,FLOW);
+  hudC.style.opacity=1-cineK*.85;if(homeOpen)hx.clearRect(0,0,hudW,hudH);else drawHud(g,G,proj,calls,SFX.on,8/hs+2,markT,FLOW);drillPanel();
 }
 /* sound and music follow the ball and the tension of the match */
 let hear=0;
@@ -390,7 +409,7 @@ document.addEventListener('visibilitychange',()=>SFX.pause(document.hidden));
 let ft=0,fn=0,cool=4;
 function frame(){
   timer.update();const real=timer.getDelta(),dt=clamp(real,0,.1);
-  if(!paused){readMove();let sdt=dt;if(stop>0){const s=Math.min(stop,dt);stop-=s;sdt-=s}else if(ease_>0){ease_-=dt;sdt*=.55}if(held)sdt=0;if(cine)sdt*=.36;const g0=sdt;acc+=sdt;hintT-=dt;if(touchOn){const p=G.g.players[G.g.hero];hit.style.setProperty('--c',G.g.mode==='player'&&p.charge>=0?p.charge:0)}homeK=lerp(homeK,homeOpen?1:0,calm?1:1-Math.exp(-dt*5));let n=0;while(acc>=DT&&n<8){acc-=DT;n++;simStep();if(stop>0){acc=0;break}}if(n>=8)acc=0;render(held?0:dt,held||stop>0?1:clamp(acc/DT,0,1),held?0:g0);listen(dt)}
+  if(!paused){readMove();let sdt=dt;if(stop>0){const s=Math.min(stop,dt);stop-=s;sdt-=s}else if(ease_>0){ease_-=dt;sdt*=.55}if(G.g.drill)sdt*=DRILL.slow;if(held)sdt=0;if(cine)sdt*=.36;const g0=sdt;acc+=sdt;hintT-=dt;if(touchOn){const p=G.g.players[G.g.hero];hit.style.setProperty('--c',G.g.mode==='player'&&p.charge>=0?p.charge:0)}homeK=lerp(homeK,homeOpen?1:0,calm?1:1-Math.exp(-dt*5));let n=0;while(acc>=DT&&n<8){acc-=DT;n++;simStep();if(stop>0){acc=0;break}}if(n>=8)acc=0;render(held?0:dt,held||stop>0?1:clamp(acc/DT,0,1),held?0:g0);listen(dt)}
   // adaptive quality: drop resolution, then shadow detail, if a sustained average misses the budget
   if(real>0&&real<.25&&!document.hidden){ft+=real;fn++}if(ft>1.2){const avg=ft/fn;ft=fn=0;if(cool>0)cool-=1.2;else if(avg>1/45&&qual<3&&!lockQ){qual=Math.min(3,qual+(avg>1/22?2:1));cool=2.4;resize()}}
 }
@@ -398,8 +417,8 @@ function frame(){
 /* ---------- test contract ---------- */
 const R2=v=>Math.round(v*100)/100;
 window.__game={
-  lang:TX.lang,version:'0.11.1',three:T.REVISION,renderer,scene,
-  state(){const g=G.g,b=g.ball;return{flow:{combo:FLOW.combo,mult:FLOW.mult,pot:FLOW.pot,total:FLOW.total,best:FLOW.best,heat:R2(FLOW.heat)},prefs:{...prefs},down:actors.filter(a=>a.rag.on).map(a=>a.p.id),fov:R2(camera.fov),shake:Math.round(SHAKE.level*1e3)/1e3,music:SFX.music?{I:R2(SFX.music.I),meter:SFX.music.meter,bar:SFX.music.bar}:null,slow:!!cine,t:R2(g.t),home:homeOpen,touch:touchOn,assist:g.assist,mode:g.mode,phase:g.phase,specialty:SPECS[g.spec].id,level:LEVELS[g.level].id,user:g.user,official:g.official,target:G.target(),history:g.history.map(q=>[...q]),carrying:g.ball?.carry?.id??null,courtType:G.court().type,court:G.court().id,style:G.style().id,score:[...g.score],sets:[...g.sets],match:g.matchNo,server:g.server,turn:g.turn,rally:g.rally,longest:Math.max(g.longest,g.rally),rotations:g.rotations,switches:g.switches,streak:{...g.streak},tier:g.tier,winners:g.winners,xilos:g.xilos,faults:g.faults,lets:g.lets,watchdogs:g.watchdogs,seed:g.seed,idle:R2(g.idleTotal),controlled:g.mode==='player'?g.players[g.hero].id:null,callout:g.callout?.text??null,lastPoint:g.lastPoint??null,quality:qual,
+  lang:TX.lang,version:'0.12.0',three:T.REVISION,renderer,scene,
+  state(){const g=G.g,b=g.ball;return{drill:g.drill?{id:DRILL.cur().id,done:DRILL.done,state:DRILL.state,balls:DRILL.balls,msg:DRILL.msg,cue:DRILL.cue,zone:DRILL.zone,plan:g.players[0].plan&&{x:g.players[0].plan.x,z:g.players[0].plan.z,left:g.players[0].plan.t-g.t}}:null,flow:{combo:FLOW.combo,mult:FLOW.mult,pot:FLOW.pot,total:FLOW.total,best:FLOW.best,heat:R2(FLOW.heat)},prefs:{...prefs},down:actors.filter(a=>a.rag.on).map(a=>a.p.id),fov:R2(camera.fov),shake:Math.round(SHAKE.level*1e3)/1e3,music:SFX.music?{I:R2(SFX.music.I),meter:SFX.music.meter,bar:SFX.music.bar}:null,slow:!!cine,t:R2(g.t),home:homeOpen,touch:touchOn,assist:g.assist,mode:g.mode,phase:g.phase,specialty:SPECS[g.spec].id,level:LEVELS[g.level].id,user:g.user,official:g.official,target:G.target(),history:g.history.map(q=>[...q]),carrying:g.ball?.carry?.id??null,courtType:G.court().type,court:G.court().id,style:G.style().id,score:[...g.score],sets:[...g.sets],match:g.matchNo,server:g.server,turn:g.turn,rally:g.rally,longest:Math.max(g.longest,g.rally),rotations:g.rotations,switches:g.switches,streak:{...g.streak},tier:g.tier,winners:g.winners,xilos:g.xilos,faults:g.faults,lets:g.lets,watchdogs:g.watchdogs,seed:g.seed,idle:R2(g.idleTotal),controlled:g.mode==='player'?g.players[g.hero].id:null,callout:g.callout?.text??null,lastPoint:g.lastPoint??null,quality:qual,
     ball:b?{x:R2(b.x),y:R2(b.y),z:R2(b.z),vx:R2(b.vx),vy:R2(b.vy),vz:R2(b.vz),live:!!b.live,leg:b.leg,bounces:b.n,intent:b.intent}:null,
     players:g.players.map(p=>({id:p.id,team:TEAMS[p.team],role:p.role,x:R2(p.x),z:R2(p.z),goal:p.goal,swinging:!!p.swing,lunging:p.lungeT>=0,charge:p.charge})),goals:Object.fromEntries(g.players.map(p=>[p.id,p.goal]))}},
   act(name,a={}){const g=G.g;switch(name){
@@ -415,7 +434,7 @@ window.__game={
     case'score':g.score=[...a.score];if(a.sets)g.sets=[...a.sets];break;
     case'point':if(g.phase==='serve'){g.phase='rally';g.ball??={x:0,y:1,z:5,vx:0,vy:0,vz:0,sx:0,sy:0,leg:0,n:0}}G.award(a.team??0,a.text??'PUNTUA',a.why??'winner');break;
     case'endMatch':g.need=2;g.sets=[1,1];g.score=a.team===1?[0,2]:[2,0];return this.act('point',{team:a.team??0});
-    case'play':play();break;case'lang':TX.set(a.lang);pressLang();break;case'page':showPage(a.page??null);break;case'zoom':zoom=zoomK=clamp(a.level??1,1,4);break;case'home':a.open===false?closeHome():openHome();if(a.now)homeK=homeOpen?1:0;break;
+    case'play':play();break;case'train':train();if(a.ix)DRILL.go(a.ix);break;case'lang':TX.set(a.lang);pressLang();break;case'page':showPage(a.page??null);break;case'zoom':zoom=zoomK=clamp(a.level??1,1,4);break;case'home':a.open===false?closeHome():openHome();if(a.now)homeK=homeOpen?1:0;break;
     case'serve':G.startServe();break;case'release-control':g.idle=99;script=null;break;case'reset':G.newMatch();G.startServe();break;
     default:return{error:'unknown action',actions:['advance','pause','resume','render','court','choose','style','seed','takeOver','move','press','release','swing','lunge','swap','point','endMatch','serve','release-control','reset','quality','play','home','title']}}return this.state()}
 };
