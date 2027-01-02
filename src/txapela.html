@@ -5678,6 +5678,7 @@ const CL=Object.fromEntries(gltf.animations.map(c=>[c.name,c]));
 const LOWER=['Idle','Run','Shuffle','Split','Lunge','Stride','Stand','Hop'],UPPER=['ArmsReady','ArmsRun','Forehand','Backhand','Overhead','Bounce','Flinch','Cheer','Slump'];
 const SM=(o,q)=>surface(new T.MeshStandardMaterial(o),q||{s:5,n:.3}),woodT=(()=>{const t=canvasTex(256,1024,(x,w,h)=>{x.fillStyle='#a56f3a';x.fillRect(0,0,w,h);for(let i=0;i<420;i++){const X=rr(0,w),c=pick(['#7d4d22','#c08a4c','#8f5c2b','#d19c5c','#6b3f1b']);x.strokeStyle=rgba(c,rr(.12,.4));x.lineWidth=rr(.6,2.6);x.beginPath();x.moveTo(X,0);x.bezierCurveTo(X+rr(-14,14),h*.3,X+rr(-14,14),h*.7,X+rr(-9,9),h);x.stroke()}for(let i=0;i<60;i++){x.fillStyle=rgba('#2b1608',rr(.08,.3));x.beginPath();x.ellipse(rr(0,w),rr(h*.3,h),rr(1,4),rr(4,16),0,0,7);x.fill()}speck(x,w,h,12)},{rep:1});t.repeat.set(3.6,1.55);return t})(),mWood=SM({map:woodT,bumpMap:woodT,bumpScale:.0008,color:'#ffffff',roughness:.4},{s:6,n:.03,r:.3,a:.1}),mGrip=SM({color:'#2a211c',roughness:.9}),mLeather=SM({map:woodT,bumpMap:woodT,bumpScale:.0008,color:'#a8653f',roughness:.42},{s:6,n:.03,r:.3,a:.1}),wickT=canvasTex(256,512,(x,w,h)=>{x.fillStyle='#3a2412';x.fillRect(0,0,w,h);for(let r=0;r<44;r++)for(let k=0;k<15;k++){const up=(r+k)%2,X=k*17.1,Y=r*11.7,g=x.createLinearGradient(0,Y,0,Y+11);g.addColorStop(0,up?'#7a5226':'#4a2f16');g.addColorStop(.45,up?pick(['#cf9f5c','#c08d4a','#d8ab68']):'#8a6030');g.addColorStop(1,up?'#6d4820':'#3e2712');x.fillStyle=g;x.fillRect(X+.6,Y+.6,16,10.4)}for(const k of[0,5,10,14]){x.fillStyle='#8b5d2c';x.fillRect(k*17.1+3,0,9,h);x.fillStyle='rgba(255,220,160,.35)';x.fillRect(k*17.1+5,0,2,h)}}),mWick=SM({map:wickT,bumpMap:wickT,bumpScale:.02,roughness:.58,side:T.DoubleSide},{s:12,n:.3,a:.3}),mTape=SM({color:'#e9e1cf',roughness:.95});
 function bladeShape(w0,w1,l){const s=new T.Shape();s.moveTo(-w0,0);s.bezierCurveTo(-w0,-l*.35,-w1,-l*.45,-w1,-l*.78);s.bezierCurveTo(-w1,-l*1.04,w1,-l*1.04,w1,-l*.78);s.bezierCurveTo(w1,-l*.45,w0,-l*.35,w0,0);return s}
+const CHIS=.84;                                                           // brings the chistera to about 60 cm in a straight line
 function tools(){
   const mk=(...m)=>{const g=new T.Group();for(const x of m){x.castShadow=true;g.add(x)}return g};
   const M=(g,m,y=0,rx=0)=>{const q=new T.Mesh(g,m);q.position.y=y;q.rotation.x=rx;return q};
@@ -5689,7 +5690,10 @@ function tools(){
   for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;bi.push(a,b,a+1,a+1,b,b+1)}
   const bask=new T.BufferGeometry();bask.setAttribute('position',new T.Float32BufferAttribute(bp,3));bask.setAttribute('uv',new T.Float32BufferAttribute(bc,2));bask.setIndex(bi);bask.computeVertexNormals();
   const cup=new T.Object3D();cup.position.set(0,-.4,.36);const chis=mk(M(bask,mWick),M(new T.SphereGeometry(.066,8,6),mGrip,.0));chis.add(cup);chis.userData.cup=cup;
-  return[mk(M(new T.CylinderGeometry(.02,.024,.2,28),mGrip,.0),M(ext(bladeShape(.035,.115,.56),.05),mWood,-.08)),mk(M(new T.CylinderGeometry(.019,.022,.2,28),mGrip,.0),M(ext(bladeShape(.03,.105,.54),.03),mLeather,-.1)),mk(M(new T.SphereGeometry(.05,28,20),mTape,.0)),chis];
+  /* true sizes (FIPV rules), in metres once the 1.06 of the body is undone: length, width, thickness */
+  const bat=(len,w,d,mat)=>{const k=1/1.06,top=.05,neck=-.085,l=(len*k-top+neck-.006)/.975;return mk(M(new T.CylinderGeometry(.0155,.0175,.15,28),mGrip,top-.075),M(ext(bladeShape(.014,w*k/2-.006,l),d*k),mat,neck))};
+  chis.scale.setScalar(CHIS);
+  return[bat(.51,.115,.045,mWood),bat(.50,.135,.03,mLeather),mk(M(new T.SphereGeometry(.05,28,20),mTape,.0)),chis];
 }
 /* the txapela: a wide black beret with its stalk and a gold embroidered edge */
 const mFelt=SM({color:'#15151a',roughness:.95},{s:9,n:.8,a:.5}),mGold=new T.MeshStandardMaterial({color:'#e8b04a',roughness:.5,emissive:'#e8b04a',emissiveIntensity:.12,metalness:.8});
@@ -5770,7 +5774,7 @@ function body(a,dt,sp,win){
   const r=a.rc.to(0,dt),x=a.rx.to(0,dt);if(Math.abs(r)+Math.abs(x)>1e-4){add(B.spine,x*.5,r*.45,0);add(B.chest,x*.4,r*.55,r*.12);add(B.head,-x*.35,-r*.6,0)}}
 /* the air cut by the instrument, bright in proportion to the energy of its tip */
 function swoosh(a,dt){const w=a.p.swing,t=a.tl[G.g.styleIx];if(!w||w.t<-.16||w.t>.24||dt<=0||G.g.styleIx===2){a.tipOK=false;if(dt>0&&a.rib.mesh.visible)a.rib.push(vA.copy(a.tip),vB.copy(a.tip),0);return}
-  a.root.updateMatrixWorld(true);const ch=G.g.styleIx===3;t.localToWorld(vA.set(0,ch?-.1:-.14,ch?.02:0));t.localToWorld(vB.set(0,ch?-.4:-.68,ch?.4:0));const v=a.tipOK?vB.distanceTo(a.tip)/dt:0;a.tip.copy(vB);a.tipOK=true;a.rib.color.setRGB(1,.86-.3*FLOW.heat,.62-.38*FLOW.heat);a.rib.push(vA,vB,clamp((v/20)**2,0,1)*(.75+.9*FLOW.heat))}
+  a.root.updateMatrixWorld(true);const ch=G.g.styleIx===3;t.localToWorld(vA.set(0,ch?-.1:-.13,ch?.02:0));t.localToWorld(vB.set(0,ch?-.4:-.43,ch?.4:0));const v=a.tipOK?vB.distanceTo(a.tip)/dt:0;a.tip.copy(vB);a.tipOK=true;a.rib.color.setRGB(1,.86-.3*FLOW.heat,.62-.38*FLOW.heat);a.rib.push(vA,vB,clamp((v/20)**2,0,1)*(.75+.9*FLOW.heat))}
 
 /* ---------- ball, trail, landing mark ---------- */
 const ballM=new T.MeshStandardMaterial({color:'#fbf3e0',roughness:.55,emissive:'#ffe2a8',emissiveIntensity:.42}),ball=new T.Mesh(new T.SphereGeometry(.118,48,32),surface(ballM,{s:9,n:.5}));ball.castShadow=true;scene.add(ball);
@@ -6032,7 +6036,7 @@ function frame(){
 /* ---------- test contract ---------- */
 const R2=v=>Math.round(v*100)/100;
 window.__game={
-  lang:TX.lang,version:'0.11.0',three:T.REVISION,renderer,scene,
+  lang:TX.lang,version:'0.11.1',three:T.REVISION,renderer,scene,
   state(){const g=G.g,b=g.ball;return{flow:{combo:FLOW.combo,mult:FLOW.mult,pot:FLOW.pot,total:FLOW.total,best:FLOW.best,heat:R2(FLOW.heat)},prefs:{...prefs},down:actors.filter(a=>a.rag.on).map(a=>a.p.id),fov:R2(camera.fov),shake:Math.round(SHAKE.level*1e3)/1e3,music:SFX.music?{I:R2(SFX.music.I),meter:SFX.music.meter,bar:SFX.music.bar}:null,slow:!!cine,t:R2(g.t),home:homeOpen,touch:touchOn,assist:g.assist,mode:g.mode,phase:g.phase,specialty:SPECS[g.spec].id,level:LEVELS[g.level].id,user:g.user,official:g.official,target:G.target(),history:g.history.map(q=>[...q]),carrying:g.ball?.carry?.id??null,courtType:G.court().type,court:G.court().id,style:G.style().id,score:[...g.score],sets:[...g.sets],match:g.matchNo,server:g.server,turn:g.turn,rally:g.rally,longest:Math.max(g.longest,g.rally),rotations:g.rotations,switches:g.switches,streak:{...g.streak},tier:g.tier,winners:g.winners,xilos:g.xilos,faults:g.faults,lets:g.lets,watchdogs:g.watchdogs,seed:g.seed,idle:R2(g.idleTotal),controlled:g.mode==='player'?g.players[g.hero].id:null,callout:g.callout?.text??null,lastPoint:g.lastPoint??null,quality:qual,
     ball:b?{x:R2(b.x),y:R2(b.y),z:R2(b.z),vx:R2(b.vx),vy:R2(b.vy),vz:R2(b.vz),live:!!b.live,leg:b.leg,bounces:b.n,intent:b.intent}:null,
     players:g.players.map(p=>({id:p.id,team:TEAMS[p.team],role:p.role,x:R2(p.x),z:R2(p.z),goal:p.goal,swinging:!!p.swing,lunging:p.lungeT>=0,charge:p.charge})),goals:Object.fromEntries(g.players.map(p=>[p.id,p.goal]))}},
