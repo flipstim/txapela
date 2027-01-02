@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/flipstim/txapela/compare/v0.3.0...v0.4.0) (2027-01-02)
+
+
+### 🚀 Features
+
+* **game:** add momentum, ragdoll, reactive audio and combo rewards ([#17](https://github.com/flipstim/txapela/issues/17)) ([3a90d69](https://github.com/flipstim/txapela/commit/3a90d69d64d86eccc55358269284127fc56a65ed))
+
+
+### 🐛 Bug Fixes
+
+* **game:** bring the palas and the chistera to their true size ([#19](https://github.com/flipstim/txapela/issues/19)) ([9c1af9d](https://github.com/flipstim/txapela/commit/9c1af9d4f12647259d752934bfd825fb89029e6b))
+
 ## [0.3.0](https://github.com/flipstim/txapela/compare/v0.2.0...v0.3.0) (2026-12-27)
 
 
