@@ -133,7 +133,7 @@ function createGame(opts={}){
     score:[0,0],sets:[0,0],streak:{team:-1,n:0},best:0,need:1,official:false,assist:false,user:false,level:1,history:[],away:false,rally:0,longest:0,rotations:0,switches:0,winners:0,xilos:0,faults:0,hits:0,
     server:0,players:[],ball:null,turn:0,callout:null,hero:0,idle:99,idleTotal:99,progress:0,watchdogs:0,sinceSwap:9,manualSwap:9,personality:[{},{}],freshPending:false,lets:0,pointsPlayed:0};
   const court=()=>COURTS[g.courtIx],style=()=>STYLES[g.styleIx];
-  const mk=(id,team,role,num)=>({id,team,role,num,x:0,z:0,vx:0,vz:0,yaw:Math.PI,tx:0,tz:0,goal:'BASE',swing:null,lungeT:-1,lungeCd:0,lx:0,lz:0,recover:0,flinch:0,charge:-1,react:0,split:0,mood:null,plan:null,squeak:0,step:0,lunges:0});
+  const mk=(id,team,role,num)=>({id,team,role,num,x:0,z:0,vx:0,vz:0,yaw:Math.PI,tx:0,tz:0,goal:'BASE',swing:null,lungeT:-1,lungeCd:0,lx:0,lz:0,recover:0,flinch:0,charge:-1,react:0,split:0,mood:null,plan:null,squeak:0,step:0,lunges:0,mom:0,down:0,fall:null});
   g.players=[mk('G1',0,'AV',0),mk('G2',0,'AR',1),mk('U1',1,'AV',2),mk('U2',1,'AR',3)];
   const mates=p=>g.players.find(q=>q.team===p.team&&q!==p),byRole=(t,r)=>g.players.find(q=>q.team===t&&q.role===r);
   const setPhase=(p)=>{g.phase=p;g.phaseT=0;g.progress=g.t};
@@ -166,7 +166,7 @@ function createGame(opts={}){
     fitStyle();
     rollPersonality();g.server=R01()<.5?0:1;emit('match');
   }
-  function placeAll(){for(const p of g.players){p.x=p.tx;p.z=p.tz;p.vx=p.vz=0;p.lungeT=-1;p.flinch=0;p.recover=0;p.yaw=Math.PI}}
+  function placeAll(){for(const p of g.players){p.x=p.tx;p.z=p.tz;p.vx=p.vz=0;p.lungeT=-1;p.flinch=0;p.recover=0;p.mom=0;p.down=0;p.fall=null;p.yaw=Math.PI}}
   /* a locked choice always wins; otherwise keep the style if the court allows it */
   function fitStyle(){const a=SPECS[g.spec].styles,cur=g.lock?g.lock.style:STYLES[g.styleIx].id,id=a.includes(cur)?cur:a[0];g.styleIx=STYLES.findIndex(q=>q.id===id)}
   const sister=()=>{const a=SPECS[g.spec].courts;return a[(a.indexOf(g.courtIx)+1)%a.length]};   // the other court of the same specialty
@@ -185,8 +185,12 @@ function createGame(opts={}){
     say(text,g.official&&g.score[team]===target()-1?'BALLE DE '+(g.sets[team]===g.need-1?'PARTIE':'MANCHE'):'POINT '+TEAMFR[team],team,1.5);emit('point',{team,text,why});setPhase('point');
     // rotation: on side-out for the new servers, and every 2 points for the pair that keeps serving
     if(team!==g.server){g.server=team;g.pendingRot=team}else if(g.pointsPlayed%2===0)g.pendingRot=loser;
-    g.serveRole=R01()<.7?'AR':'AV';
+    g.serveRole=R01()<.7?'AR':'AV';g.fell=false;falls();
   }
+  /* a pilotari who is hit hard, or whose dive came too late, goes down: only once the point is over, so no rally is ever changed by it */
+  function falls(){for(const p of g.players){const f=p.fall;p.fall=null;let d=null;
+    if(f&&g.t-f.t<.05)d=f;else if(p.team!==g.lastPoint.team&&(p.lungeT>=0||p.recover>.1))d={kind:'dive',x:p.vx,z:p.vz,y:1.05,v:hyp(p.vx,p.vz)};
+    if(d){p.down=1.75;p.lungeT=-1;p.recover=0;p.swing=null;g.fell=true;emit('fall',{p,...d})}}}
   function letBall(txt){say(txt,'',-1,1);g.ball.live=false;g.lets++;for(const p of g.players)p.swing=null;startServe()}
 
   const lv=p=>(court().spec==='jaialai'?JAI_LEVELS:LEVELS)[g.user&&p.team===1?g.level:1];
@@ -205,7 +209,7 @@ function createGame(opts={}){
 
   /* -------- umpire: what each live contact means -------- */
   function umpire(e,s){
-    const b=g.ball,c=court();emit('contact',{e,x:b.x,y:b.y,z:b.z,s:s/TEMPO,v:hyp(b.vx,b.vy,b.vz)/TEMPO,live:b.live});
+    const b=g.ball,c=court();emit('contact',{e,x:b.x,y:b.y,z:b.z,s:s/TEMPO,v:hyp(b.vx,b.vy,b.vz)/TEMPO,vx:b.vx/TEMPO,vy:b.vy/TEMPO,vz:b.vz/TEMPO,live:b.live});
     if(!b.live)return;const other=1-b.last;
     if(e==='frontis'){if(b.leg===0){b.leg=1;b.n=0;g.progress=g.t;replan(true)}}
     else if(e==='chapa'){if(b.leg===0)award(other,'TXAPA','chapa')}
@@ -225,7 +229,7 @@ function createGame(opts={}){
   const CARRY=.44;
   function catchBall(p,q,human){
     const b=g.ball,s=p.swing;s.carry={t:0,q,human,x:b.x-p.x,y:b.y,z:b.z-p.z,stretch:clamp((hyp(b.x-p.x,b.z-p.z)-1.05)/.7,0,1)+(p.lungeT>=0?.35:0)};
-    b.carry=p;b.vx=b.vy=b.vz=0;p.plan=null;p.goal='FRAPPE';g.incoming=null;g.progress=g.t;emit('catch',{p,x:b.x,y:b.y,z:b.z});coverage(p,null);
+    b.vin=hyp(b.vx,b.vy,b.vz);b.carry=p;const v=b.vin/TEMPO;b.vx=b.vy=b.vz=0;p.plan=null;p.goal='FRAPPE';g.incoming=null;g.progress=g.t;emit('catch',{p,x:b.x,y:b.y,z:b.z,v});coverage(p,null);
   }
   function stepCarry(p,dt){
     const b=g.ball,s=p.swing,c=s.carry;c.t+=dt;s.t=0;const u=clamp(c.t/CARRY,0,1),sd=s.side,A=[c.x,c.y,c.z],B=[.95*sd,1.75,.75],C=[.75*sd,1.5,-.55];   // catch point, back of the swing, release point
@@ -276,7 +280,7 @@ function createGame(opts={}){
     return rank.sort((a,b)=>b[0]-a[0]).slice(0,3);
   }
   function strike(p,quality,human){
-    const b=g.ball,st=style(),serve=!!b.held||b.serving;let stretch=p.catchStretch??(clamp((hyp(b.x-p.x,b.z-p.z)-.95)/.7,0,1)+(p.lungeT>=0?.35:0)),intent,free;p.catchStretch=undefined;
+    const b=g.ball,st=style(),serve=!!b.held||b.serving;let stretch=p.catchStretch??(clamp((hyp(b.x-p.x,b.z-p.z)-.95)/.7,0,1)+(p.lungeT>=0?.35:0)),intent,free;p.catchStretch=undefined;const volley=b.leg===1&&b.n===0,dive=p.lungeT>=0||p.recover>0,vin=(b.vin??hyp(b.vx,b.vy,b.vz))/TEMPO;b.vin=undefined;
     if(serve){intent='serve'}
     else if(human){
       const mx=input.mx,mz=input.mz,pw=p.power||0;
@@ -302,7 +306,7 @@ function createGame(opts={}){
     g.rally++;g.hits++;g.turn=1-p.team;g.progress=g.t;g.incoming=null;
     p.swing.hit=true;p.plan=null;p.goal='REPLI';
     for(const q of g.players){q.react=q.team===g.turn?RR(.15,.27)+lv(q).react:RR(.2,.32);if(q!==p&&!q.swing)q.split=.32}
-    emit('strike',{p,intent,speed:sp/TEMPO,x:b.x,y:b.y,z:b.z,human,stretch,quality,serve});
+    emit('strike',{p,intent,speed:sp/TEMPO,x:b.x,y:b.y,z:b.z,human,stretch,quality,serve,volley,dive,vin,power:human?p.power||0:0,risk,vx:b.vx/TEMPO,vy:b.vy/TEMPO,vz:b.vz/TEMPO});
     replan(true);
   }
 
@@ -360,7 +364,7 @@ function createGame(opts={}){
     const c=court(),b=g.ball,me=hero(p);let wx=0,wz=0,max=RUN*style().run*court().run*lv(p).run;
     const auto=me&&g.assist&&p.plan&&hyp(input.mx,input.mz)<.2;if(auto)max*=1.25;   // touch play: with the stick released, your pilotari runs to the ball on its own
     p.react-=dt;p.lungeCd-=dt;p.split-=dt;p.flinch-=dt;p.recover=Math.max(0,p.recover-dt);
-    if(me&&!auto&&g.phase!=='serve'&&g.phase!=='travel'&&g.phase!=='result'||(me&&g.phase==='serve'&&p!==g.srv)){wx=input.mx;wz=input.mz;const l=hyp(wx,wz);if(l>1){wx/=l;wz/=l}wx*=max*1.25;wz*=max*1.25}
+    if(me&&!auto&&g.phase!=='serve'&&g.phase!=='travel'&&g.phase!=='result'||(me&&g.phase==='serve'&&p!==g.srv)){wx=input.mx;wz=input.mz;const l=hyp(wx,wz);if(l>1){wx/=l;wz/=l}wx*=max*1.32;wz*=max*1.32}
     else{
       let tx=p.tx,tz=p.tz;if(p.plan){tx=p.plan.x;tz=p.plan.z}
       const waiting=p.react>0&&g.phase==='rally'&&!!p.plan;const dx=tx-p.x,dz=tz-p.z,d=hyp(dx,dz);
@@ -378,9 +382,13 @@ function createGame(opts={}){
     if(p.swing&&p.swing.hit&&p.swing.t<.22){wx*=.35;wz*=.35}
     if(p.recover>0){wx*=.35;wz*=.35}if(p.flinch>0){wx*=.2;wz*=.2}
     if(p.charge>=0){wx*=.72;wz*=.72}
-    const l=hyp(wx,wz),cap=max*(me?1.25:1.05);if(l>cap){wx*=cap/l;wz*=cap/l}
+    /* momentum: a run builds up over half a second and is lost in turns and stops */
+    const v0=hyp(p.vx,p.vz),l=hyp(wx,wz),along=v0>.3&&l>.3?(wx*p.vx+wz*p.vz)/(l*v0):v0>.3?-1:0;p.mom=clamp(p.mom+(along>.7&&v0>2?dt/.5:along<.2?-dt/.12:-dt/.5),0,1);
+    if(p.down>0){p.down-=dt;wx=wz=0}
+    const cap=max*(me?1.25:1.05)*(.97+.07*p.mom);if(l>cap){wx*=cap/l;wz*=cap/l}
     if(p.lungeT>=0){p.lungeT+=dt;const s=11.5*(1-p.lungeT/.34*.55);wx=p.lx*s;wz=p.lz*s;p.vx=wx;p.vz=wz;if(p.lungeT>.3){p.lungeT=-1;p.recover=.34}}
-    else{const a=(court().wet?26:36)*dt,ax=wx-p.vx,az=wz-p.vz,q=hyp(ax,az);if(q>a){if(q>5.5&&g.t-p.squeak>.35){p.squeak=g.t;emit('squeak',{p})}p.vx+=ax/q*a;p.vz+=az/q*a}else{p.vx=wx;p.vz=wz}}
+    else{                                                                  // explosive first step, less push near top speed, and a real slide when braking
+      const wet=court().wet,sp0=Math.min(1,v0/(max*1.05)),ax=wx-p.vx,az=wz-p.vz,q=hyp(ax,az),brake=l<v0*.6||along<0,a=(brake?(wet?21:30):lerp(wet?34:48,wet?20:27,sp0))*dt;if(q>a){if(q>5.5&&g.t-p.squeak>.35){p.squeak=g.t;emit('squeak',{p})}p.vx+=ax/q*a;p.vz+=az/q*a}else{p.vx=wx;p.vz=wz}}
     p.x+=p.vx*dt;p.z+=p.vz*dt;
     const xr=c.wr?HW-.34:HW+2.3,xl=c.wl?LX+.34:-HW-2.3,zr=c.wb?L-.34:L+2.3;   // solid walls
     if(p.x<xl){p.x=xl;p.vx=Math.max(0,p.vx)}if(p.x>xr){p.x=xr;p.vx=Math.min(0,p.vx)}
@@ -415,7 +423,7 @@ function createGame(opts={}){
     for(const p of g.players){if(b.y>1.75||(p===b.by&&b.leg===0))continue;const dx=b.x-p.x,dz=b.z-p.z,d=hyp(dx,dz);if(d>.29)continue;
       if(g.phase==='rally'&&b.live&&b.leg>=1&&p.team===g.turn&&(p.goal==='FRAPPE'||p.swing)&&d>.2){continue}
       const nx=dx/(d||1),nz=dz/(d||1);b.x=p.x+nx*.36;b.z=p.z+nz*.36;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.5*vn*nx;b.vz-=1.5*vn*nz;b.vx*=.6;b.vz*=.6}
-      if(-vn>3*TEMPO){p.flinch=.45;emit('body',{p,b,x:b.x,y:b.y,z:b.z})}
+      if(-vn>3*TEMPO){p.flinch=.45;if(-vn>8*TEMPO)p.fall={kind:'ball',t:g.t,x:-nx*-vn*.16,z:-nz*-vn*.16,y:b.y,v:-vn/TEMPO};emit('body',{p,b,x:b.x,y:b.y,z:b.z,v:-vn/TEMPO})}
       if(b.live&&g.phase==='rally'&&-vn>.5){
         if(b.leg===0){if(p.team===b.last)award(1-b.last,'TOUCHÉ','body');else{letBall('BERRIZ');return}}
         else award(p.team===g.turn?1-p.team:g.turn,'TOUCHÉ','body')}
@@ -439,7 +447,7 @@ function createGame(opts={}){
     if(g.away&&g.idleTotal>30){g.away=false;emit('away')}                  // a real match is never thrown away: it pauses
     if(g.callout&&g.t-g.callout.t>g.callout.dur)g.callout=null;
     if(g.mode==='player'&&g.manualSwap>2.5&&g.phase==='rally'&&g.turn===0){const q=g.players.find(p=>p.team===0&&p.goal==='FRAPPE');if(q&&g.players[g.hero]!==q&&g.players[g.hero].charge<0&&!g.players[g.hero].swing&&g.sinceSwap>.5){g.hero=g.players.indexOf(q);g.sinceSwap=0;emit('swap',{auto:true})}}
-    if(g.mode==='player'){const h=g.players[g.hero];if(h.charge>=0)h.charge=Math.min(1,h.charge+dt/.7)}
+    if(g.mode==='player'){buffered();const h=g.players[g.hero];if(h.charge>=0)h.charge=Math.min(1,h.charge+dt/.7)}
     for(const p of g.players)stepPlayer(p,dt);separate();
     const b=g.ball;
     if(b&&!b.held&&!b.dead&&!b.carry)for(let i=0;i<Math.round(dt/H);i++){stepBall(b,court(),umpire);bodies();if(b.held||b.dead)break}
@@ -448,7 +456,7 @@ function createGame(opts={}){
     else if(g.phase==='rally'){if(!g.lastPlan||g.t-g.lastPlan>.16){g.lastPlan=g.t;replan(false)}}
     else if(g.phase==='point'){
       if(g.freshPending&&g.idleTotal>14&&g.phaseT>.8){g.freshPending=false;g.need=1;g.lock=null;g.seed=(g.seed*16807+11)%2147483647;rnd=mulberry(g.seed);newMatch();say('BERRIZ','NOUVELLE PARTIE',-1,1);startServe();emit('fresh')}
-      else if(g.phaseT>.95)afterPoint()}
+      else if(g.phaseT>(g.fell?1.75:.95))afterPoint()}
     else if(g.phase==='travel'){if(!g.travelled&&g.phaseT>.55){g.travelled=true;setCourt(g.travelTo);g.score=[0,0];rotate(0,'manche');rotate(1,'manche');g.pendingRot=null;g.ball=null;g.turn=1-g.server;serveSpots();placeAll();(target()===10?say('LA BELLE','EN 10 POINTS',-1,1.8):say(court().name,'MANCHE '+(g.sets[0]+g.sets[1]+1),-1,1.4))}if(g.phaseT>1.1)startServe()}
     else if(g.phase==='result'){
       const end=g.user?CEREMONY+12:CEREMONY+4.6;
@@ -457,11 +465,17 @@ function createGame(opts={}){
     if((g.phase==='rally'||g.phase==='serve')&&g.t-g.progress>6){g.watchdogs++;g.progress=g.t;for(const p of g.players){p.swing=null;p.plan=null;p.goal='BASE'}emit('watchdog');startServe()}
   }
   /* -------- human input -------- */
+  /* a press that comes a little early is kept and played as soon as the body is free */
+  let buf=null,dive=null;
+  function buffered(){const p=g.players[g.hero];
+    if(buf&&(buf.p!==p||g.t-buf.t>.3))buf=null;if(dive&&(dive.p!==p||g.t-dive.t>.2))dive=null;
+    if(buf&&!p.swing&&p.charge<0){const h=buf.held;buf=null;p.charge=0;if(!h)release()}
+    if(dive&&p.lungeCd<=0&&p.lungeT<0){dive=null;lunge()}}
   function takeOver(){if(g.mode==='player')return false;const r=g.players.filter(p=>p.team===0),b=g.ball;let h=r.find(p=>p.goal==='FRAPPE');if(!h)h=b?r.sort((a,c)=>hyp(a.x-b.x,a.z-b.z)-hyp(c.x-b.x,c.z-b.z))[0]:r[0];g.hero=g.players.indexOf(h);g.mode='player';g.manualSwap=9;g.idle=0;g.idleTotal=0;if(h.swing&&!h.swing.hit&&g.phase==='rally')h.swing.human=true;emit('mode');return true}
   const touch=()=>{g.idle=0;g.idleTotal=0};
-  const press=()=>{touch();const p=g.players[g.hero];if(g.phase==='result'){const end=(g.user?CEREMONY+12:CEREMONY+4.6)-.55;if(g.phaseT>CEREMONY+.4)g.phaseT=Math.max(g.phaseT,end);return}if(g.phase==='serve'&&p===g.srv){g.serveGo=true;return}if(!p.swing){p.charge=0}};
-  const release=()=>{const p=g.players[g.hero];if(p.charge<0)return;p.power=p.charge;p.charge=-1;if(!p.swing){const b=g.ball;startSwing(p,-.11,b&&b.x<p.x-.05?-1:1,b?b.y:1,true)}};
-  const lunge=()=>{touch();const p=g.players[g.hero];let x=input.mx,z=input.mz;if(hyp(x,z)<.2){if(p.plan){x=p.plan.x-p.x;z=p.plan.z-p.z}else{x=0;z=-1}}doLunge(p,x,z)};
+  const press=()=>{touch();const p=g.players[g.hero];if(g.phase==='result'){const end=(g.user?CEREMONY+12:CEREMONY+4.6)-.55;if(g.phaseT>CEREMONY+.4)g.phaseT=Math.max(g.phaseT,end);return}if(g.phase==='serve'&&p===g.srv){g.serveGo=true;return}if(!p.swing)p.charge=0;else buf={p,t:g.t,held:true}};
+  const release=()=>{const p=g.players[g.hero];if(buf)buf.held=false;if(p.charge<0)return;p.power=p.charge;p.charge=-1;if(!p.swing){const b=g.ball;startSwing(p,-.11,b&&b.x<p.x-.05?-1:1,b?b.y:1,true)}};
+  const lunge=()=>{touch();const p=g.players[g.hero];let x=input.mx,z=input.mz;if(hyp(x,z)<.2){if(p.plan){x=p.plan.x-p.x;z=p.plan.z-p.z}else{x=0;z=-1}}if(!doLunge(p,x,z)&&p.lungeT<0)dive={p,t:g.t}};
   const swap=()=>{touch();const p=g.players[g.hero];p.charge=-1;g.hero=g.players.indexOf(mates(p));g.sinceSwap=0;g.manualSwap=0;emit('swap',{})};
 
   setDims(court());newMatch(true);serveSpots();placeAll();g.turn=1-g.server;

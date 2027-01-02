@@ -157,11 +157,11 @@ function createFilm(renderer,scene,spots){
   const down=S(`uniform sampler2D tD;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);float w=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec3 s=texture2D(tD,vu+vec2(x,y)*px*1.0).rgb;float l=max(s.r,max(s.g,s.b));if(th>0.)s*=smoothstep(th,th*3.,l);float k=(2.-abs(float(x)))*(2.-abs(float(y)))/(th>0.?1.+l*.3:1.);c+=s*k;w+=k;}gl_FragColor=vec4(c/w,1.);}`,{tD:{value:null},px:{value:new T.Vector2()},th:{value:0}});
   const up=S(`uniform sampler2D tD,tU;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)c+=texture2D(tU,vu+vec2(x,y)*px).rgb*(2.-abs(float(x)))*(2.-abs(float(y)))/16.;gl_FragColor=vec4(texture2D(tD,vu).rgb+c*k,1.);}`,{tD:{value:null},tU:{value:null},px:{value:new T.Vector2()},k:{value:1}});
   const streak=S(`uniform sampler2D tD;uniform float px;void main(){vec3 c=vec3(0.);float w=0.;for(int i=-14;i<15;i++){float k=exp(-abs(float(i))*.16);vec3 s=texture2D(tD,vu+vec2(float(i)*px,0.)).rgb;c+=max(s-1.4,0.)*k;w+=k;}gl_FragColor=vec4(c/w*vec3(.55,.75,1.15),1.);}`,{tD:{value:null},px:{value:0}});
-  const fin=S(`uniform sampler2D tD,tB,tS;uniform vec2 res,out_;uniform float ex,time,wipe,bars,con,sat,vig,bk,sh;uniform vec3 lift,gain,shc,hic;
+  const fin=S(`uniform sampler2D tD,tB,tS;uniform vec2 res,out_;uniform float ex,ca_,time,wipe,bars,con,sat,vig,bk,sh;uniform vec3 lift,gain,shc,hic;
     float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     /* ACES fit by Stephen Hill */
     vec3 film(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
-    void main(){vec2 q=vu-.5;float r2=dot(q,q);vec2 ca=q*r2*.0045;
+    void main(){vec2 q=vu-.5;float r2=dot(q,q);vec2 ca=q*r2*(.0045+ca_);
       vec3 c=vec3(texture2D(tD,vu+ca).r,texture2D(tD,vu).g,texture2D(tD,vu-ca).b);
       vec2 e=1./res;vec3 b4=texture2D(tD,vu+vec2(e.x,0.)).rgb+texture2D(tD,vu-vec2(e.x,0.)).rgb+texture2D(tD,vu+vec2(0.,e.y)).rgb+texture2D(tD,vu-vec2(0.,e.y)).rgb;
       vec3 dt=c-b4*.25;c=max(c+clamp(dt*sh,-.12*(c+.02),.12*(c+.02)),0.);
@@ -171,7 +171,7 @@ function createFilm(renderer,scene,spots){
       c=pow(max(c,0.),vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),con);
       if(wipe>0.){float w=(vu.x*res.x/res.y+vu.y)*.5,ed=wipe*2.5-.25;c*=wipe>=1.?0.:smoothstep(0.,.22,w-ed);}
       c*=step(bars*.5,vu.y)*step(bars*.5,1.-vu.y);gl_FragColor=vec4(c,1.);}`,
-    {tD:{value:null},tB:{value:null},tS:{value:null},res:{value:new T.Vector2()},out_:{value:new T.Vector2()},ex:{value:1},time:U.time,wipe:{value:0},bars:{value:0},con:{value:.3},sat:{value:1.05},vig:{value:.55},bk:{value:.05},sh:{value:.35},lift:{value:new T.Vector3()},gain:{value:new T.Vector3(1,1,1)},shc:{value:new T.Vector3(1,1,1)},hic:{value:new T.Vector3(1,1,1)}});
+    {tD:{value:null},tB:{value:null},tS:{value:null},res:{value:new T.Vector2()},out_:{value:new T.Vector2()},ex:{value:1},ca_:{value:0},time:U.time,wipe:{value:0},bars:{value:0},con:{value:.3},sat:{value:1.05},vig:{value:.55},bk:{value:.05},sh:{value:.35},lift:{value:new T.Vector3()},gain:{value:new T.Vector3(1,1,1)},shc:{value:new T.Vector3(1,1,1)},hic:{value:new T.Vector3(1,1,1)}});
   /* last pass: smooths the contours that the lens left hard (search along the edge, after FXAA by T. Lottes), then film grain */
   const edge=S(`uniform sampler2D tD;uniform vec2 px;uniform float time;float L(vec2 u){return dot(texture2D(tD,u).rgb,vec3(.299,.587,.114));}
     float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -184,11 +184,20 @@ function createFilm(renderer,scene,spots){
       float t1=hz?vu.x-p1.x:vu.y-p1.y,t2=hz?p2.x-vu.x:p2.y-vu.y,le=t1<t2?l1:l2;float off=((m-av<0.)!=(le<0.))?.5-min(t1,t2)/(t1+t2):0.;
       float sb=clamp(abs((2.*(n+s+e+w)+ne+nw+se+sw)/12.-m)/rg,0.,1.);sb=smoothstep(0.,1.,sb);off=max(off,sb*sb*.6);vec2 u=vu;if(hz)u.y+=off*st;else u.x+=off*st;return texture2D(tD,u).rgb;}
     void main(){vec3 c=smoothed();float l=dot(c,vec3(.3,.6,.1)),g=hash(gl_FragCoord.xy+fract(time)*917.)+hash(gl_FragCoord.xy*1.31+fract(time*1.7)*533.)-1.;gl_FragColor=vec4(c+g*.019*(1.-.6*l)*step(.002,l),1.);}`,{tD:{value:null},px:{value:new T.Vector2()},time:U.time});
+  /* motion blur: the real screen speed of each pixel, from the movement of the camera and from the speed of the pilotari it belongs to (the ball is stretched by its own shape) */
+  const mblur=S(IGN+`uniform sampler2D tZ,tD;uniform mat4 iP,iV,VP,pVP;uniform vec2 res;uniform float sh,cs;uniform vec4 pl[4];
+    void main(){float z=texture2D(tZ,vu).r;vec4 q=iP*vec4(vec3(vu,z)*2.-1.,1.);vec3 w=(iV*vec4(q.xyz/q.w,1.)).xyz,m=vec3(0.);
+      for(int i=0;i<4;i++){vec2 d=w.xz-pl[i].xy;if(w.y>.05&&w.y<2.4&&dot(d,d)<.6)m=vec3(pl[i].z,0.,pl[i].w);}
+      vec4 a=VP*vec4(w,1.),b=pVP*vec4(w,1.),c=VP*vec4(w-m*sh,1.);vec2 v=((a.xy/a.w-b.xy/b.w)*cs+(a.xy/a.w-c.xy/c.w))*.5;
+      float l=length(v*vec2(res.x/res.y,1.));v*=min(1.,.022/max(l,1e-5));vec3 s=texture2D(tD,vu).rgb;
+      if(l*res.y>1.){float n=ign(gl_FragCoord.xy)-.5,k=1.;for(int i=0;i<MB;i++){vec2 u=vu+v*((float(i)+.5+n)/float(MB)-.5);s+=min(texture2D(tD,u).rgb,vec3(20.));k+=1.;}s/=k;}
+      gl_FragColor=vec4(s,1.);}`,{tZ:U.tZ,tD:{value:null},iP:U.iP,iV:U.iV,VP:{value:new T.Matrix4()},pVP:{value:new T.Matrix4()},res:{value:new T.Vector2()},sh:{value:0},cs:{value:0},pl:{value:[0,1,2,3].map(()=>new T.Vector4())}},{MB:10});
+  const blurOn={k:0,cut:true,dt:1/60};
   let R={},w=1,h=1,q=0;const kill=()=>{for(const k in R){const v=R[k];for(const t of Array.isArray(v)?v:[v]){t.depthTexture?.dispose();t.dispose()}}R={}};
   const mk=(a,b,o={})=>new T.WebGLRenderTarget(Math.max(1,a|0),Math.max(1,b|0),{type:HF,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});
-  const F={fin,lens,aux,U,get size(){return[w,h]},get main(){return R.main},get mirror(){return R.mirror},
+  const F={fin,lens,aux,U,mblur,blurOn,get size(){return[w,h]},get main(){return R.main},get mirror(){return R.mirror},
     resize(W,H,quality){kill();w=W;h=H;q=quality;const dt=new T.DepthTexture(W,H,T.UnsignedIntType);
-      R.main=mk(W,H,{depthTexture:dt,samples:4});R.lens=mk(W,H,{depthBuffer:false});R.ldr=mk(W,H,{depthBuffer:false,type:T.UnsignedByteType});edge.uniforms.px.value.set(1/W,1/H);R.mirror=mk(W*.6,H*.6,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,samples:q<1?4:0});
+      R.main=mk(W,H,{depthTexture:dt,samples:4});R.lens=mk(W,H,{depthBuffer:false});R.mb=mk(W,H,{depthBuffer:false});mblur.uniforms.res.value.set(W,H);if(quality<3)mblur.defines.MB=[10,8,6][quality];mblur.needsUpdate=true;R.ldr=mk(W,H,{depthBuffer:false,type:T.UnsignedByteType});edge.uniforms.px.value.set(1/W,1/H);R.mirror=mk(W*.6,H*.6,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,samples:q<1?4:0});
       const k=q<1?2:3;R.a=mk(W/k,H/k,{depthBuffer:false});R.b=mk(W/k,H/k,{depthBuffer:false});R.dn=[];R.up=[];let a=W,b=H;for(let i=0;i<6;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);R.dn.push(mk(a,b,{depthBuffer:false}));if(i<5)R.up.push(mk(a,b,{depthBuffer:false}))}R.st=mk(W>>2,H>>3,{depthBuffer:false});
       MIRROR.tR.value=R.mirror.texture;U.tZ.value=dt;aux.uniforms.res.value.set(R.a.width,R.a.height);lens.uniforms.res.value.set(W,H);fin.uniforms.res.value.set(W,H);
       const vol=q<2,dof=[44,24,14,12][q];if(!!aux.defines.VOL!==vol||(lens.defines.DOF||0)!==dof){if(vol)aux.defines.VOL=1;else delete aux.defines.VOL;if(dof)lens.defines.DOF=dof;else delete lens.defines.DOF;aux.needsUpdate=lens.needsUpdate=true}},
@@ -197,8 +206,11 @@ function createFilm(renderer,scene,spots){
       if(aux.defines.VOL)spots.forEach((s,i)=>{x.lp.value[i].copy(s.position);x.ld.value[i].copy(s.target.position).sub(s.position).normalize();x.lc.value[i].copy(s.color).multiplyScalar(s.intensity);x.la.value[i].set(Math.cos(s.angle),Math.cos(s.angle*(1-s.penumbra)));x['s'+i].value=s.shadow.map?.depthTexture||null});
       pass(aux,R.a);for(const[a,b,dx,dy]of[[R.a,R.b,1,0],[R.b,R.a,0,1]]){blur.uniforms.tA.value=a.texture;blur.uniforms.dir.value.set(dx/R.a.width,dy/R.a.height);pass(blur,b)}
       lens.uniforms.tD.value=R.main.texture;lens.uniforms.tA.value=R.a.texture;pass(lens,R.lens);
-      let src=R.lens;for(let i=0;i<6;i++){down.uniforms.tD.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.th.value=i?0:.9;pass(down,R.dn[i]);src=R.dn[i]}
+      let shot=R.lens;{const u=mblur.uniforms,b=blurOn;u.VP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(b.cut){u.pVP.value.copy(u.VP.value);b.cut=false}
+        if(q<3&&b.k>.02&&b.dt>0){u.sh.value=.011*b.k;u.cs.value=Math.min(1,.011/b.dt)*b.k;u.tD.value=shot.texture;pass(mblur,R.mb);shot=R.mb}
+        if(b.dt>0)u.pVP.value.copy(u.VP.value)}
+      let src=shot;for(let i=0;i<6;i++){down.uniforms.tD.value=src.texture;down.uniforms.px.value.set(1/src.width,1/src.height);down.uniforms.th.value=i?0:.9;pass(down,R.dn[i]);src=R.dn[i]}
       for(let i=4;i>=0;i--){up.uniforms.tD.value=R.dn[i].texture;up.uniforms.tU.value=src.texture;up.uniforms.px.value.set(1/src.width,1/src.height);pass(up,R.up[i]);src=R.up[i]}
       streak.uniforms.tD.value=R.dn[1].texture;streak.uniforms.px.value=.011;pass(streak,R.st);
-      fin.uniforms.tD.value=R.lens.texture;fin.uniforms.tB.value=R.up[0].texture;fin.uniforms.tS.value=R.st.texture;pass(fin,R.ldr);edge.uniforms.tD.value=R.ldr.texture;pass(edge,null)}};
+      fin.uniforms.tD.value=shot.texture;fin.uniforms.tB.value=R.up[0].texture;fin.uniforms.tS.value=R.st.texture;pass(fin,R.ldr);edge.uniforms.tD.value=R.ldr.texture;pass(edge,null)}};
   return F}

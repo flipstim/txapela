@@ -48,7 +48,7 @@ h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:cen
 @media(max-aspect-ratio:115/100){.touch .go{background:#090b12}}
 @media(max-aspect-ratio:115/100){#home{align-items:flex-end;background:linear-gradient(0deg,#090b12f7 0,#090b12ee 60%,#090b1200 88%)}.in{width:100%;margin:auto 0 0;gap:18px;padding:20px}#menu{padding-top:68px;gap:14px}}
 @media(max-width:480px){dl{gap:11px 12px}dt{gap:2px}kbd{min-width:25px;padding:0 5px}}
-@media(max-height:560px) and (min-aspect-ratio:115/100){h1 svg{width:min(56vw,270px)}h1+p{font-size:.8em;margin-top:-6px}#home{background:linear-gradient(90deg,#090b12f2 0,#090b12e6 50%,#090b1200 85%)}.in{width:min(84vw,680px);gap:11px;padding-block:10px}.lab{display:none}.sm button{min-height:36px;padding:4px 9px}#play,#resume{padding:6px 20px}dl{gap:7px 14px}kbd{height:26px}}
+@media(max-height:560px) and (min-aspect-ratio:115/100){h1 svg{width:min(56vw,270px)}h1+p{font-size:.8em;margin-top:-6px}#home{background:linear-gradient(90deg,#090b12f2 0,#090b12e6 50%,#090b1200 85%)}.in{width:min(84vw,680px);gap:11px;padding-block:10px}.lab{display:none}#settings .lab{display:block}.sm button{min-height:36px;padding:4px 9px}#play,#resume{padding:6px 20px}dl{gap:7px 14px}kbd{height:26px}}
 /* opening: everything here moves with transform and opacity only, so it stays smooth while the game is being built */
 #boot{position:fixed;inset:0;z-index:9;overflow:hidden;background:#050609;color:#f3e6c8;font:700 14px/1 CinzelC,Georgia,serif;letter-spacing:.32em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #boot .shot{position:absolute;inset:0;animation:push 14s cubic-bezier(.2,.5,.3,1) both}
@@ -92,6 +92,10 @@ h2{margin:0;color:#f3e6c8;line-height:1}.page p{margin:0}.page{align-content:cen
 <section class="in page" id="settings" hidden><h2><i data-t="Réglages" data-k="4"></i></h2>
 <div class="pick"><p class="lab" id="langlab"><i data-t="Langue"></i></p>
 <div class="row sm" id="lang" role="group" aria-labelledby="langlab"><button lang="fr" value="fr"><i>Français</i></button><button lang="es" value="es"><i>Español</i></button><button lang="en" value="en"><i>English</i></button><button lang="eu" value="eu"><i>Euskara</i></button></div></div>
+<div class="two"><div class="pick"><p class="lab" id="muslab"><i data-t="Musique"></i></p>
+<div class="row sm" id="music" role="group" aria-labelledby="muslab"><button><i data-t="Oui"></i></button><button><i data-t="Non"></i></button></div></div>
+<div class="pick"><p class="lab" id="fxlab"><i data-t="Effets de caméra"></i></p>
+<div class="row sm" id="fx" role="group" aria-labelledby="fxlab"><button><i data-t="Complets"></i></button><button><i data-t="Doux"></i></button></div></div></div>
 <div class="row"><button class="back"><i data-t="Retour"></i></button></div></section>
 <section class="in page" id="about" hidden><h2><i data-t="À propos" data-k="4"></i></h2>
 <div class="logo" role="img" aria-label="Txapela">/*TITLE*/</div>

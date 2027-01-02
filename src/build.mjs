@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {titleSvg} from './lettering.mjs';
 const r=f=>fs.readFileSync(f,'utf8'),b64=f=>fs.readFileSync(f).toString('base64');
-const game=['src/sim.js','src/gfx.js','src/courts.js','src/hud.js','src/audio.js'].map(r).join('\n')+'\nconst G=createGame({seed:(Date.now()/60000|0)%2147483647});\n'+r('src/main.js');
+const game=['src/sim.js','src/flow.js','src/gfx.js','src/courts.js','src/hud.js','src/audio.js'].map(r).join('\n')+'\nconst G=createGame({seed:(Date.now()/60000|0)%2147483647});\n'+r('src/feel.js')+'\n'+r('src/main.js');
 // Each copy of the title gets its own gradient ids: a gradient inside a hidden page cannot paint a visible one.
 let copies=0;const title=()=>{const n=++copies;return titleSvg('TXAPELA').replace(/id="([^"]+)"/g,(m,a)=>`id="${a}${n}"`).replace(/url\(#([^)]+)\)/g,(m,a)=>`url(#${a}${n})`)};
 // Release known at build time: shown in the About page when GitHub cannot be reached.
